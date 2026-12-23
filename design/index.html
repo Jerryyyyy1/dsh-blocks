@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN" data-state="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web 1440x960">
+<meta name="dsh-states" content="light:亮色宽栏, dark:暗色宽栏, narrow:窄栏, narrow-dark:窄栏暗色, src:语法">
+<title>回复里的图文块 · dsh-blocks 设计样张</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="dsh-blocks.css">
+</head>
+<body>
+
+<!-- ───────────────────────── 顶栏 ───────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">b</span>
+    <span class="brand-name">dsh-blocks</span>
+    <span class="brand-sub">设计样张 01 · 回复里的图文块</span>
+  </div>
+  <div class="controls">
+    <button class="toggle-src" id="toggle-src" type="button" aria-pressed="false" title="显示每个块的 dsh-block 语法">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3.5l-2 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>语法</span>
+    </button>
+    <div class="seg" role="group" aria-label="样张宽度">
+      <button type="button" data-set-width="wide" aria-pressed="true">宽</button>
+      <button type="button" data-set-width="narrow" aria-pressed="false">窄</button>
+    </div>
+    <div class="seg" role="group" aria-label="主题">
+      <button type="button" data-set-theme="light" aria-pressed="true">亮</button>
+      <button type="button" data-set-theme="dark" aria-pressed="false">暗</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage" data-width="wide">
+
+  <!-- ───────────────────────── 刊头 ───────────────────────── -->
+  <section class="masthead" aria-labelledby="page-title">
+    <p class="eyebrow"><b>DSH 插件设计稿</b>　·　dsh-blocks　·　2026-12</p>
+    <h1 class="title" id="page-title">回复里的图文块</h1>
+    <p class="deck">给 DSH 的回复加六个块：提示、数字、图表、对照、时间线与步骤，再把普通表格收拾干净。它们和正文共用同一套主题，亮暗自动跟随，窄栏自动重排。</p>
+    <div class="meta">
+      <span>6 个块 + 表格增强</span>
+      <span>颜色、字体、圆角全部取自 <code>--dsw-*</code></span>
+      <span>纯本地渲染 · 解析失败自动回退</span>
+    </div>
+    <nav class="index" aria-label="本页样张索引">
+      <a href="#b-callout"><span>01</span>提示</a>
+      <a href="#b-metrics"><span>02</span>指标</a>
+      <a href="#b-chart"><span>03</span>图表</a>
+      <a href="#b-compare"><span>04</span>对照</a>
+      <a href="#b-timeline"><span>05</span>时间线</a>
+      <a href="#b-steps"><span>06</span>步骤</a>
+      <a href="#b-table"><span>07</span>表格</a>
+    </nav>
+  </section>
+
+  <!-- ───────────────────────── 回复纸面 ───────────────────────── -->
+  <section class="sheet" aria-label="示例回复">
+    <div class="reply">
+
+      <div class="prompt"><p>把这周的发布情况整理一下，下周要复盘。</p></div>
+
+      <p>这周 4 次发布全部成功，没有回滚。发布耗时从 W43 的 38 分钟降到 <strong>18 分钟</strong>，遗留的 2 项阻塞都集中在搜索索引的初始化上。</p>
+
+      <!-- 01 callout -->
+      <div class="blk blk-callout" id="b-callout" data-tone="success">
+        <svg class="callout-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M6.4 10.2l2.3 2.3 4.9-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <span class="callout-title">本周发布全部完成</span>
+          <div class="callout-body"><p>4 次发布、0 次回滚、0 个 P1 故障。耗时最长的 <code>search-index</code> 也只用了 22 分钟。</p></div>
+        </div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: callout
+tone: success
+title: 本周发布全部完成
+---
+4 次发布、0 次回滚、0 个 P1 故障。耗时最长的 **search-index** 也只用了 22 分钟。
+```</pre>
+
+      <h2>先看四个数</h2>
+
+      <!-- 02 metrics -->
+      <div class="blk blk-metrics" id="b-metrics" role="list" aria-label="关键指标">
+        <div class="metric" role="listitem">
+          <div class="metric-label">发布次数</div>
+          <div class="metric-value">4<span class="unit">次</span></div>
+          <div class="metric-note">4 个服务 · 全部成功</div>
+        </div>
+        <div class="metric" role="listitem">
+          <div class="metric-label">变更成功率</div>
+          <div class="metric-value">100<span class="unit">%</span></div>
+          <div class="metric-note">与上周持平</div>
+        </div>
+        <div class="metric" role="listitem">
+          <div class="metric-label">周均发布耗时</div>
+          <div class="metric-value">18<span class="unit">分钟</span></div>
+          <div class="metric-note" data-trend="good"><span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 2v8M3 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>53% 较 W43</div>
+        </div>
+        <div class="metric" role="listitem">
+          <div class="metric-label">遗留阻塞</div>
+          <div class="metric-value">2<span class="unit">项</span></div>
+          <div class="metric-note" data-trend="warn"><span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M6 10V2M3 5l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>1 项新增较上周</div>
+        </div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: metrics
+items:
+  - label: 发布次数
+    value: 4
+    unit: 次
+    note: 4 个服务 · 全部成功
+  - label: 变更成功率
+    value: 100
+    unit: "%"
+    note: 与上周持平
+  - label: 周均发布耗时
+    value: 18
+    unit: 分钟
+    delta: -53%
+    trend: good
+    note: 较 W43
+  - label: 遗留阻塞
+    value: 2
+    unit: 项
+    delta: +1
+    trend: warn
+    note: 较上周
+```</pre>
+
+      <!-- 03 chart -->
+      <div class="blk blk-chart" id="b-chart">
+        <div class="chart-head">
+          <span class="chart-title">周均发布耗时</span>
+          <span class="chart-unit">单位：分钟</span>
+        </div>
+
+        <!-- 宽版 640 × 232 -->
+        <svg class="chart-svg chart-wide" viewBox="0 0 640 232" role="img" aria-label="柱状图：W43 至 W48 周均发布耗时依次为 38、35、29、26、22、18 分钟，持续下降">
+          <g>
+            <line class="grid" x1="36" x2="632" y1="28" y2="28"/>
+            <line class="grid" x1="36" x2="632" y1="70" y2="70"/>
+            <line class="grid" x1="36" x2="632" y1="112" y2="112"/>
+            <line class="grid" x1="36" x2="632" y1="154" y2="154"/>
+            <line class="axis-line" x1="36" x2="632" y1="196" y2="196"/>
+            <text class="ax" x="30" y="32" text-anchor="end">40</text>
+            <text class="ax" x="30" y="74" text-anchor="end">30</text>
+            <text class="ax" x="30" y="116" text-anchor="end">20</text>
+            <text class="ax" x="30" y="158" text-anchor="end">10</text>
+            <text class="ax" x="30" y="200" text-anchor="end">0</text>
+          </g>
+          <g>
+            <path class="bar" d="M65 196 V41.4 Q65 36.4 70 36.4 H108 Q113 36.4 113 41.4 V196 Z"/>
+            <path class="bar" d="M164 196 V54 Q164 49 169 49 H207 Q212 49 212 54 V196 Z"/>
+            <path class="bar" d="M263 196 V79.2 Q263 74.2 268 74.2 H306 Q311 74.2 311 79.2 V196 Z"/>
+            <path class="bar" d="M361 196 V91.8 Q361 86.8 366 86.8 H404 Q409 86.8 409 91.8 V196 Z"/>
+            <path class="bar" d="M460 196 V108.6 Q460 103.6 465 103.6 H503 Q508 103.6 508 108.6 V196 Z"/>
+            <path class="bar hi" d="M559 196 V125.4 Q559 120.4 564 120.4 H602 Q607 120.4 607 125.4 V196 Z"/>
+          </g>
+          <g>
+            <text class="val" x="89" y="29" text-anchor="middle">38</text>
+            <text class="val" x="188" y="42" text-anchor="middle">35</text>
+            <text class="val" x="287" y="67" text-anchor="middle">29</text>
+            <text class="val" x="385" y="80" text-anchor="middle">26</text>
+            <text class="val" x="484" y="97" text-anchor="middle">22</text>
+            <text class="val hi" x="583" y="113" text-anchor="middle">18</text>
+          </g>
+          <g>
+            <text class="xl" x="89" y="216" text-anchor="middle">W43</text>
+            <text class="xl" x="188" y="216" text-anchor="middle">W44</text>
+            <text class="xl" x="287" y="216" text-anchor="middle">W45</text>
+            <text class="xl" x="385" y="216" text-anchor="middle">W46</text>
+            <text class="xl" x="484" y="216" text-anchor="middle">W47</text>
+            <text class="xl hi" x="583" y="216" text-anchor="middle">W48</text>
+          </g>
+        </svg>
+
+        <!-- 窄版 330 × 210 -->
+        <svg class="chart-svg chart-narrow" viewBox="0 0 330 210" role="img" aria-label="柱状图：W43 至 W48 周均发布耗时依次为 38、35、29、26、22、18 分钟，持续下降">
+          <g>
+            <line class="grid" x1="26" x2="326" y1="36" y2="36"/>
+            <line class="grid" x1="26" x2="326" y1="106" y2="106"/>
+            <line class="axis-line" x1="26" x2="326" y1="176" y2="176"/>
+            <text class="ax" x="20" y="40" text-anchor="end">40</text>
+            <text class="ax" x="20" y="110" text-anchor="end">20</text>
+            <text class="ax" x="20" y="180" text-anchor="end">0</text>
+          </g>
+          <g>
+            <path class="bar" d="M38 176 V47 Q38 43 42 43 H60 Q64 43 64 47 V176 Z"/>
+            <path class="bar" d="M88 176 V57.5 Q88 53.5 92 53.5 H110 Q114 53.5 114 57.5 V176 Z"/>
+            <path class="bar" d="M138 176 V78.5 Q138 74.5 142 74.5 H160 Q164 74.5 164 78.5 V176 Z"/>
+            <path class="bar" d="M188 176 V89 Q188 85 192 85 H210 Q214 85 214 89 V176 Z"/>
+            <path class="bar" d="M238 176 V103 Q238 99 242 99 H260 Q264 99 264 103 V176 Z"/>
+            <path class="bar hi" d="M288 176 V117 Q288 113 292 113 H310 Q314 113 314 117 V176 Z"/>
+          </g>
+          <g>
+            <text class="val" x="51" y="37" text-anchor="middle">38</text>
+            <text class="val" x="101" y="48" text-anchor="middle">35</text>
+            <text class="val" x="151" y="69" text-anchor="middle">29</text>
+            <text class="val" x="201" y="79" text-anchor="middle">26</text>
+            <text class="val" x="251" y="93" text-anchor="middle">22</text>
+            <text class="val hi" x="301" y="107" text-anchor="middle">18</text>
+          </g>
+          <g>
+            <text class="xl" x="51" y="196" text-anchor="middle">W43</text>
+            <text class="xl" x="101" y="196" text-anchor="middle">W44</text>
+            <text class="xl" x="151" y="196" text-anchor="middle">W45</text>
+            <text class="xl" x="201" y="196" text-anchor="middle">W46</text>
+            <text class="xl" x="251" y="196" text-anchor="middle">W47</text>
+            <text class="xl hi" x="301" y="196" text-anchor="middle">W48</text>
+          </g>
+        </svg>
+
+        <p class="chart-caption">W43 → W48 缩短 53%；W45 起灰度窗口固定为 30 分钟。</p>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: chart
+kind: bar
+title: 周均发布耗时
+unit: 分钟
+data:
+  - { label: W43, value: 38 }
+  - { label: W44, value: 35 }
+  - { label: W45, value: 29 }
+  - { label: W46, value: 26 }
+  - { label: W47, value: 22 }
+  - { label: W48, value: 18 }
+highlight: W48
+caption: W43 → W48 缩短 53%；W45 起灰度窗口固定为 30 分钟。
+```</pre>
+
+      <h2>下周怎么发</h2>
+
+      <!-- 04 compare -->
+      <div class="blk blk-compare" id="b-compare">
+        <div class="cmp-col" data-pick="true">
+          <div class="cmp-head">
+            <span class="cmp-title">方案 A · 灰度发布</span>
+            <span class="cmp-badge" data-tone="good"><i></i>推荐</span>
+          </div>
+          <ul class="cmp-points">
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>先放 10% 流量，观察 30 分钟</li>
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>异常时 1 分钟内可回退</li>
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>需要多一次人工确认</li>
+          </ul>
+          <p class="cmp-foot"><b>回滚窗口</b>　≤ 1 分钟</p>
+        </div>
+        <div class="cmp-col" data-pick="false">
+          <div class="cmp-head">
+            <span class="cmp-title">方案 B · 直接全量</span>
+            <span class="cmp-badge"><i></i>不推荐</span>
+          </div>
+          <ul class="cmp-points">
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 7h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>省去一次确认，整体快 30 分钟</li>
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 7h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>异常时会同时影响全部流量</li>
+            <li><svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 7h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>回退需要重新走发布流程</li>
+          </ul>
+          <p class="cmp-foot"><b>回滚窗口</b>　10–15 分钟</p>
+        </div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: compare
+left:
+  title: 方案 A · 灰度发布
+  pick: true
+  badge: 推荐
+  points:
+    - 先放 10% 流量，观察 30 分钟
+    - 异常时 1 分钟内可回退
+    - 需要多一次人工确认
+  foot: "回滚窗口 ≤ 1 分钟"
+right:
+  title: 方案 B · 直接全量
+  badge: 不推荐
+  points:
+    - 省去一次确认，整体快 30 分钟
+    - 异常时会同时影响全部流量
+    - 回退需要重新走发布流程
+  foot: "回滚窗口 10–15 分钟"
+```</pre>
+
+      <h2>周三发布窗口</h2>
+
+      <!-- 05 timeline -->
+      <div class="blk blk-timeline" id="b-timeline" style="--count: 4">
+        <div class="tl-event" data-state="done">
+          <span class="tl-time">09:00</span>
+          <span class="tl-title">冻结代码</span>
+          <span class="tl-desc">只允许回滚类改动合入</span>
+        </div>
+        <div class="tl-event" data-state="active">
+          <span class="tl-time">10:00</span>
+          <span class="tl-title">灰度 10%</span>
+          <span class="tl-desc">观察 30 分钟</span>
+        </div>
+        <div class="tl-event">
+          <span class="tl-time">11:00</span>
+          <span class="tl-title">全量发布</span>
+        </div>
+        <div class="tl-event">
+          <span class="tl-time">14:30</span>
+          <span class="tl-title">复盘会</span>
+          <span class="tl-desc">15 分钟，只过三件事</span>
+        </div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: timeline
+events:
+  - { time: "09:00", title: 冻结代码, desc: 只允许回滚类改动合入 }
+  - { time: "10:00", title: 灰度 10%, desc: 观察 30 分钟, state: active }
+  - { time: "11:00", title: 全量发布 }
+  - { time: "14:30", title: 复盘会, desc: 15 分钟，只过三件事 }
+```</pre>
+
+      <h2>周四上线步骤</h2>
+
+      <!-- 06 steps -->
+      <ol class="blk blk-steps" id="b-steps">
+        <li class="step" data-state="done">
+          <span class="step-mark" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="step-body">
+            <span class="step-title">回滚脚本评审</span>
+            <span class="step-desc">周四上午由值班同学确认，脚本已归档到发布仓库。</span>
+          </div>
+        </li>
+        <li class="step" data-state="active">
+          <span class="step-mark" aria-hidden="true">2</span>
+          <div class="step-body">
+            <span class="step-title">灰度 10% 流量</span>
+            <span class="step-desc">10:00 开始，观察 30 分钟，盯错误率与 P95。</span>
+          </div>
+        </li>
+        <li class="step" data-state="pending">
+          <span class="step-mark" aria-hidden="true">3</span>
+          <div class="step-body">
+            <span class="step-title">全量发布</span>
+            <span class="step-desc">确认无异常后执行，预计 11:00 完成。</span>
+          </div>
+        </li>
+        <li class="step" data-state="pending">
+          <span class="step-mark" aria-hidden="true">4</span>
+          <div class="step-body">
+            <span class="step-title">验证核心链路</span>
+            <span class="step-desc">下单、支付、查询三条链路各跑一次冒烟。</span>
+          </div>
+        </li>
+        <li class="step" data-state="pending">
+          <span class="step-mark" aria-hidden="true">5</span>
+          <div class="step-body">
+            <span class="step-title">更新发布记录</span>
+            <span class="step-desc">在发布清单里补上版本号与耗时。</span>
+          </div>
+        </li>
+      </ol>
+      <pre class="blk-src">```dsh-block
+type: steps
+items:
+  - title: 回滚脚本评审
+    desc: 周四上午由值班同学确认，脚本已归档到发布仓库。
+    state: done
+  - title: 灰度 10% 流量
+    desc: 10:00 开始，观察 30 分钟，盯错误率与 P95。
+    state: active
+  - title: 全量发布
+    desc: 确认无异常后执行，预计 11:00 完成。
+  - title: 验证核心链路
+    desc: 下单、支付、查询三条链路各跑一次冒烟。
+  - title: 更新发布记录
+    desc: 在发布清单里补上版本号与耗时。
+```</pre>
+
+      <!-- 07 table（GFM 表格增强，不是新块） -->
+      <figure class="blk blk-table" id="b-table">
+        <figcaption>
+          <span><b>表 1</b>　本周发布记录 · 按耗时从短到长</span>
+          <span class="tbl-hint">左右滑动查看</span>
+        </figcaption>
+        <div class="tbl-scroll" role="region" aria-label="本周发布记录" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">服务</th>
+                <th scope="col">版本</th>
+                <th scope="col" class="num">耗时</th>
+                <th scope="col">结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="svc">web-console</td>
+                <td><span class="ver">v3.2.1</span></td>
+                <td class="num">12<span>分钟</span></td>
+                <td><span class="status"><i></i>成功</span></td>
+              </tr>
+              <tr>
+                <td class="svc">api-gateway</td>
+                <td><span class="ver">v2.14.0</span></td>
+                <td class="num">16<span>分钟</span></td>
+                <td><span class="status"><i></i>成功</span></td>
+              </tr>
+              <tr>
+                <td class="svc">billing-core</td>
+                <td><span class="ver">v1.8.3</span></td>
+                <td class="num">21<span>分钟</span></td>
+                <td><span class="status"><i></i>成功</span></td>
+              </tr>
+              <tr>
+                <td class="svc">search-index</td>
+                <td><span class="ver">v0.9.7</span></td>
+                <td class="num">22<span>分钟</span></td>
+                <td><span class="status"><i></i>成功</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <pre class="blk-src">| 服务 | 版本 | 耗时 | 结果 |
+| --- | --- | ---: | --- |
+| web-console | `v3.2.1` | 12 分钟 | 成功 |
+| api-gateway | `v2.14.0` | 16 分钟 | 成功 |
+| billing-core | `v1.8.3` | 21 分钟 | 成功 |
+| search-index | `v0.9.7` | 22 分钟 | 成功 |</pre>
+
+      <p>还有两处需要你拍板：</p>
+      <ul>
+        <li>灰度窗口定 30 分钟还是 45 分钟？搜索索引的初始化偏慢，45 分钟更稳。</li>
+        <li><code>search-index</code> 的阻塞要不要顺延到下周五？顺延的话，周四的窗口能空出半小时。</li>
+      </ul>
+      <p>确认后我把结论写进 <a href="#b-table">发布清单</a> 和 <a href="#b-timeline">复盘纪要</a>。</p>
+
+    </div>
+  </section>
+
+  <!-- ───────────────────────── 设计依据 ───────────────────────── -->
+  <section class="notes" aria-labelledby="notes-title">
+    <div class="notes-head">
+      <p class="eyebrow">设计依据 · 三个决定</p>
+      <h2 id="notes-title">让块看起来是回复的一部分</h2>
+    </div>
+
+    <div class="notes-grid">
+      <article class="note">
+        <span class="note-no">01</span>
+        <h3>颜色、字体、圆角全部来自主题</h3>
+        <p>块只消费 <code>--dsw-*</code> 变量：亮暗随 DSH 切换，不另起色板。正文只有墨色层级；语义色只表达真实状态；蓝只留给链接、当前步骤和图表里那一个重点。</p>
+      </article>
+      <article class="note">
+        <span class="note-no">02</span>
+        <h3>用发丝线围合，而不是叠卡片</h3>
+        <p>同屏只有「纸面」一层表面：对照是一张卡分两栏，指标只有上下两条线，其余块直接落在正文上。间距以 4 为步进，圆角只用 4 / 8 / 12 / 16 / 20 五档。</p>
+      </article>
+      <article class="note">
+        <span class="note-no">03</span>
+        <h3>完整才渲染，失败就回退</h3>
+        <p>等围栏闭合、YAML 解析通过后才渲染。未知 <code>type</code>、缺必填字段或内容超限时，回退成原始代码块并给一行原因，正文不受影响。</p>
+      </article>
+    </div>
+
+    <div class="fallback">
+      <p class="fallback-label"><i></i>此块未渲染：缺少必填字段 <code>data</code>。以下为原文，可复制。</p>
+      <pre class="fallback-code">```dsh-block
+type: chart
+kind: bar
+title: 周均发布耗时
+```</pre>
+      <p class="fallback-note">回退输出就是模型原本写下的围栏，不丢内容、不报红；一行提示告诉用户为什么没变成图。</p>
+    </div>
+
+    <p class="footnote">不在本期：整页报告（交给会话导出类插件）、渐进式 JSON Patch、可编辑表单、图片与交付物卡（二期）。块的字段定义、token 映射与验收清单见同目录 spec.md。</p>
+  </section>
+
+</main>
+
+<script src="dsh-blocks.js"></script>
+</body>
+</html>

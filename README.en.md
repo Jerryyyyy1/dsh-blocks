@@ -1,0 +1,78 @@
+# dsh-blocks
+
+> Declarative visual blocks for DeepSeek Harness (DSH) chat replies. Write a fenced `dsh-block` YAML snippet inside a reply and the client plugin renders it as a quiet, inspectable block that shares the host theme with the surrounding prose.
+
+English | [中文](README.md)
+
+## Why a fenced block
+
+- **Part of the reply** — colors, type, and radii come from the host's `--dsw-*` tokens; light and dark follow the host; no hard-coded palette, no card walls.
+- **The transcript stays plain text** — a session stores only the fence. Reopening or refreshing re-parses and re-renders it; the plugin keeps no runtime state.
+- **Failure falls back to the source** — unknown types, misspelled fields, wrong types, out-of-range counts, a block over 8 KB, or more than 12 blocks in one assistant turn: the block shows a one-line reason plus the copyable original fence. Nothing is lost and nothing turns red.
+- **No runtime dependencies** — `client.js` borrows only `react` from the host module table. No chart library, no network requests, no remote assets, no `dangerouslySetInnerHTML`, no executing anything from YAML.
+- **Responsive to the reply column** — container queries reflow blocks in narrow columns (two-column metrics, stacked comparisons, vertical timelines, compact chart ticks); five to six metrics switch to three columns at medium widths and timelines with seven or more events stack early; charts set their `viewBox` from the measured container width so labels keep their pixel size.
+
+## Ten block types
+
+| `type` | For | Required / size | Notes |
+| --- | --- | --- | --- |
+| `callout` | A conclusion, risk, or note that should stand out | `title` + body after `---` (≤ 600 chars); optional `tone` | Icon + title + body; semantic color on the icon and surface only |
+| `metrics` | 2–6 key numbers | `items` (`label`, `value` each) | Hairline top/bottom, no card fill; `delta` sign becomes a direction arrow, `trend` colors it |
+| `chart` | A single-series trend or comparison | `data` 2–24 non-negative points; optional `kind` `bar`/`line`, `highlight`, `unit`, `caption` | Hand-written inline SVG, zero baseline, one highlighted point; a “View data” button and a “⋯” menu (export SVG / PNG) at the right of the chart header |
+| `compare` | A genuine either/or | `left`/`right` each with `title` and 1–6 `points`; optional `pick`, `badge`, `foot` | One card split in two; the picked side gets a soft tint and a green badge; stacks when narrow |
+| `timeline` | Events with an order | `events` 2–12 (`title`; optional `time`, `desc`, `state`) | Horizontal time rail when wide, `active` point with a halo; vertical when narrow or dense |
+| `steps` | Action items | `items` 2–12 (`title`; optional `desc`, `state`) | Numbered marks; `done` gets a check, `active` gets a filled mark |
+| `progress` | Completion or migration progress | `items` 1–6 (`label`, `value` = number 0–100); optional `tone`, `note` | Thin progress bar and percentage; `tone`: `good` / `warn` / `bad`; `progressbar` semantics for screen readers |
+| `facts` | Environment, parameters, configurations | `items` 1–10 rows (`label`, `value` = string or number) | Light `<dl>` with hairline rows; values support bold and inline code |
+| `matrix` | A 2×2 judgment (priority, SWOT) | `cells` — exactly four, in TL, TR, BL, BR order, each with `title`; optional ≤ 3 `points` per cell, optional `x`/`y` axis ends `{ low, high }` | Four bordered cells; axis captions under the grid when provided |
+| `table` | A table that needs a caption or a scroll hint | GFM table after `---` (header, delimiter, ≥ 1 row); optional `caption`, `hint` | `<figure>` with caption; the scroll region is focusable and the swipe hint appears only on real overflow |
+
+**Common optional fields**: `title` (block heading; `callout`/`chart` give it specific meaning, `table` uses `caption`) and `source` (all ten types; rendered as a small “Source: …” line at the bottom).
+
+- Prose, points, descriptions, and `facts` labels/values support `**bold**` and `` `inline code` ``; no HTML, links, or images are parsed.
+- See **[guides/SKILL.md](guides/SKILL.md)** for the complete field reference and examples (the same file is registered as the model-facing generation guide).
+
+## Install
+
+Requires DSH **0.3.0-rc.3** (`engines.dsh: ^0.3.0-rc.3`) with the Web client, and a working pnpm for local installation.
+
+Either add this directory from **Plugins → Add plugin** in DSH, or install it with `plugin_manager` (`install_bundle`, with the absolute directory path as `target`). Local directory installs link the checkout: rebuild and recompose to pick up changes.
+
+After install, the client registers `dsh-blocks/fence` (key `dsh-block`) in `conversation.chat.markdown.fence`, and the Host half registers [guides/SKILL.md](guides/SKILL.md) as the runtime skill `dsh-blocks`. Models can discover that skill; without it they may not choose to write fences.
+
+> There is no registry package yet; install from the local directory. If you later publish to npm, choose a non-conflicting package name.
+
+## Behavior and limits
+
+- **Streaming**: the host's plain code block is shown while the step is running; once the step settles the fence is parsed and replaced in one go.
+- **Parser**: a small, self-written YAML subset (`key: value`, indented lists, flow maps/sequences, quoted strings). Whole-line comments only; no inline comments, anchors, tags, or multi-document streams. Unknown fields are rejected rather than silently ignored.
+- **Caps**: 8 KB per block; at most 12 blocks per assistant turn (grouped by the host's `data-chat-turn`, falling back to `data-chat-flow-key`); anything beyond falls back to source with a reason.
+- **Localization**: visible copy uses the Client locale service under the `dsh-blocks` namespace (`zh`, `en`); block data is not translated.
+- **Dark theme**: the plugin's local tokens work whether `data-ds-dark-theme` is on `<body>` (what the host actually does) or `<html>`. In light mode the accent used for text is darkened to `#3A6CD9` (4.85:1 on white).
+- **Charts**: one SVG with a `viewBox` measured from the container; labels are thinned/truncated with a `<title>` for the full text; tiny positive bars keep a 2px minimum; export clones the SVG and inlines computed paint/type styles with a surface-colored background.
+- **Known limits**: only Chat's assistant Markdown (sidebar preview, share pages, and session export show the raw fence); native GFM tables are not enhanced; per-turn counting relies on host data attributes; single-series charts only (no stacking, dual axis, negatives, or pies); no HTML/links/images or lists in callouts; export download/rasterization has not yet been verified in the real desktop window.
+
+## Verification (2026-12-23)
+
+- `node --test test/core.test.mjs`: **18/18**. Ten block samples, YAML subset, ranges, unknown fields, fallback codes, table escaping/alignment, axis edge cases (including subnormals and `Number.MAX_VALUE`), `source`, dictionary key parity.
+- `node test/ui-check.mjs`: **25/25**. Real React 19 + jsdom mounting of the built client bundle: ten blocks, streaming, fallback, per-turn 12-block cap, table overflow hint, boundary data, measured-width `viewBox` and 560px breakpoint, data toggle, “⋯” menu keyboard/outside interaction, self-contained SVG and well-formed XML, export filenames/status. **This is a component-level check, not the real DSH page.** jsdom doubles stand in for `URL.createObjectURL`, `Image`, `canvas.toBlob`, and `<a>.click()`.
+- Installed in the local DSH 0.3.0-rc.3 `desktop` profile: the fence layer is active, the skill loads with the current content, and logs show no `dsh-blocks` errors; the user confirmed the v0.1 blocks looked fine in the real chat.
+
+**Not yet verified**: screenshots and visual acceptance in the real DSH chat (light/dark, 200% zoom, host CSS stacking), real streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView, and a recorded GitHub Actions run (the workflow file is included; the same commands were run locally).
+
+## Development
+
+Node ≥ 22 and pnpm (verified with Node 24.18 and pnpm 12.3.4).
+
+```pwsh
+pnpm install
+pnpm run build      # src/*.js → client.js (zero-dependency concat)
+pnpm run check      # node --check on the bundle and Host entry
+pnpm test           # core tests + jsdom mount checks
+```
+
+`client.js` is generated from `src/`; more design references live in [design/spec.md](design/spec.md) and [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the checklist for adding a block type.
+
+## License
+
+[MIT](LICENSE)

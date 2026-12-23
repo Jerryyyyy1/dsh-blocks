@@ -1,0 +1,70 @@
+{
+  "name": "dsh-blocks",
+  "version": "0.4.1",
+  "description": "Structured, theme-aware blocks inside DeepSeek Harness chat replies: callouts, metrics, charts, comparisons, timelines, steps, progress, facts, matrices, and captioned tables.",
+  "license": "MIT",
+  "author": "Jerryyyyy1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jerryyyyy1/dsh-blocks.git"
+  },
+  "homepage": "https://github.com/Jerryyyyy1/dsh-blocks#readme",
+  "bugs": "https://github.com/Jerryyyyy1/dsh-blocks/issues",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "markdown",
+    "generative-ui",
+    "yaml",
+    "dataviz"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "guides",
+    "design",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/core.test.mjs && node test/ui-check.mjs",
+    "test:core": "node --test test/core.test.mjs",
+    "test:ui": "node test/ui-check.mjs",
+    "check": "node --check client.js && node --check index.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  }
+}

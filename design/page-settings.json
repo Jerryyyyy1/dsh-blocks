@@ -1,0 +1,15 @@
+{
+  "screens": {
+    "index.html": {
+      "original": {
+        "kind": "web",
+        "size": "1440x960"
+      }
+    }
+  },
+  "devices": [
+    "1440x900",
+    "390x844"
+  ],
+  "format": "dsh-design-studio/page-settings@1"
+}

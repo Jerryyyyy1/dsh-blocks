@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Reply blocks",
+    "description": "Renders dsh-block fences in chat replies as ten kinds of visual blocks: callouts, metrics, charts, comparisons, timelines, steps, progress bars, key-value facts, four-quadrant matrices, and captioned tables. Colours, fonts, and radii follow the host theme; blocks reflow in narrow columns and fall back to a copyable source code block when parsing fails; charts offer an exact data table and SVG/PNG export. Includes the dsh-blocks skill that teaches the model when and how to write them."
+  }
+}
