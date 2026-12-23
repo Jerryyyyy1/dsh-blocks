@@ -140,6 +140,8 @@ dsh-blocks/
   design/            设计样张、规格、调研备忘（不参与运行时）
   test/              core 测试 + jsdom 挂载检查
   scripts/build.mjs  零依赖构建脚本
+  docs/              预览截图与开源维护流程
+  experiments/       离线对照实验（指南与发前校验）
   .github/workflows/ci.yml
 ```
 
