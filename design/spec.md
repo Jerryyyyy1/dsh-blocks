@@ -241,4 +241,4 @@ dsh-blocks/
 - 2026-12-23 晚在真实 DSH 桌面窗口刷新（Ctrl+R）后实拍确认：图表表头工具栏在旧消息（v0.3 时的图）与新消息里都正常显示；`progress` / `facts` / `matrix` 的实机渲染与样张一致（截图见 `docs/preview-chart.png`、`docs/preview-blocks.png`）。
 - 发前校验的离线试点（`experiments/2026-12-23-skill-vs-validator/`）：5 任务 × 2 组、同家族子代理，skill-only 与 skill + validator 均为 10/10 合法围栏、5/5 零回退；B 组全部首轮通过校验。样本太小且任务干净，属天花板效应，不能据此断言校验工具无用或 skill-only 永远正确。
 - 较难版三组对照实验（`experiments/2026-12-23-hard-skill-validator/`）：20 任务 × 3 组，正常任务围栏合法率无指南 14.7%、只用指南 97.1%、指南 + 校验 100%；据此维持「指南随包、校验 CLI 保留但不做成常驻 DSH 工具」的决定。实验暴露的 CLI 漏检第 13 块上限已修复。
-- GitHub Actions 的 `ci` 工作流在 3 个提交上均成功（含最新 `d309ef9`，Actions 页可查）。
+- GitHub Actions 的 `ci` 工作流在每个推送的提交上均成功（最新 `a6b6039`，Actions 页可查）。

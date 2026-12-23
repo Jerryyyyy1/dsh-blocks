@@ -102,7 +102,7 @@ title: 本周发布全部完成
 - 2026-12-23 较难版三组对照实验（20 任务 × 3 组，无指南 / 只用指南 / 指南 + 发前校验）：正常任务的围栏合法率分别为 14.7% / 97.1% / 100%；校验 CLI 额外修复了「每回合第 13 块」的检查。详见 [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md)。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
 - 2026-12-23 晚用真实桌面窗口刷新（Ctrl+R）后实拍确认：图表表头右侧的「查看数据」与「⋯」工具栏在旧消息与新消息里都正确显示（[docs/preview-chart.png](docs/preview-chart.png)）；`progress` / `facts` / `matrix` 在真实聊天里按预期渲染（[docs/preview-blocks.png](docs/preview-blocks.png)）。
-- GitHub Actions 的 `ci` 工作流在推送的提交上全部跑通（最新 `66758f4`）：冻结锁文件安装 → 构建 → `node --check` → 核心 + 校验 + 组件挂载测试。
+- GitHub Actions 的 `ci` 工作流在推送的提交上全部跑通（最新 `a6b6039`）：冻结锁文件安装 → 构建 → `node --check` → 核心 + 校验 + 组件挂载测试。
 
 **还没有的**：
 
