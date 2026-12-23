@@ -38,6 +38,11 @@ description: Write dsh-blocks fences in chat replies for callouts, metrics, char
 - `source` 是**所有类型通用**的可选字段：写数据来源、口径或时间范围；会以一行小字“来源：…”出现在块底部。不确定来源就不要编。
 - 字段名写错、缺必填、类型不对或数量越界都会让整块回退成原文并显示一行原因。宁少勿错。
 
+### 两个最容易让整块回退的坑
+
+1. **正文分隔符 `---`**：只有 `callout` 和 `table` 允许在头部之后另起一行 `---` 写正文；其余八种（`metrics`、`chart`、`compare`、`timeline`、`steps`、`progress`、`facts`、`matrix`）**头部写完就闭合围栏，不要写 `---`，也不要在围栏里留任何解释文字**。想补充文字就写在围栏外面。`callout` 与 `table` 的正文里也不要再出现单独一行 `---`（解析器取第一行为准）；表格的 `| --- |` 是分隔行，不受此限制。写错会得到 `body-not-allowed` 或 `missing-body`。
+2. **字数与大小上限**：`callout` 正文 ≤ 600 字（含标点与换行，超了报 `too-long`）；单个围栏 ≤ 8 KB UTF-8（报 `too-large`）；一个助手回合最多 12 个块（第 13 个起报 `too-many-blocks`）。需要长内容就拆成多段正文 + 1–3 个短块，不要把整篇报告塞进一个围栏。
+
 ## 十种块
 
 ### callout · 提示
