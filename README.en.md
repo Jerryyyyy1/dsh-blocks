@@ -84,6 +84,8 @@ node scripts/validate.mjs reply.md   # optional: pre-send check for fences in a 
 
 `client.js` is generated from `src/`; more design references live in [design/spec.md](design/spec.md), [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md), the ceiling-effect pilot in [experiments/2026-12-23-skill-vs-validator/results.md](experiments/2026-12-23-skill-vs-validator/results.md) and the harder three-arm study in [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the checklist for adding a block type.
 
+For maintaining this and other open-source projects with DSH, see [docs/OPENSOURCE-WORKFLOW.md](docs/OPENSOURCE-WORKFLOW.md).
+
 ## License
 
 [MIT](LICENSE)

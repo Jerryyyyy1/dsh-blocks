@@ -150,6 +150,7 @@ dsh-blocks/
 - [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md) — 外部调研：MCP Apps、A2UI 1.0、json-render、可视化研究，以及下一批候选的取舍
 - [experiments/2026-12-23-skill-vs-validator/results.md](experiments/2026-12-23-skill-vs-validator/results.md) — 离线试点：skill-only 与 skill + 发前校验各 5 条回复，两臂都 100% 合法（天花板效应，结论与局限见文内）
 - [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md) — 较难版三组对照（20 任务 × 3 组）：无指南 14.7%、只用指南 97.1%、指南 + 校验 100%，并据此决定暂不做成常驻 DSH 工具
+- [docs/OPENSOURCE-WORKFLOW.md](docs/OPENSOURCE-WORKFLOW.md) — 用 DSH 维护自己开源项目的实测流程（工作树、命令行、PR、发版）
 - [CHANGELOG.md](CHANGELOG.md) — 版本记录
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 开发约定与新增块类型清单
 
