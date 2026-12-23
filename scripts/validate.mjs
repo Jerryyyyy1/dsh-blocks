@@ -10,7 +10,7 @@
  * It validates syntax and limits only — it does not check whether numbers are true.
  */
 import { readFileSync } from 'node:fs';
-import { parseBlock } from '../src/core.js';
+import { parseBlock, LIMITS } from '../src/core.js';
 import { ZH } from '../src/locales.js';
 
 const args = process.argv.slice(2);
@@ -63,12 +63,18 @@ for (const name of inputs) {
     process.exit(2);
   }
   const fences = findFences(text);
+  let validInReply = 0;
   const blocks = fences.map(fence => {
     if (!fence.closed) {
       return { file: name, line: fence.line, ok: false, code: 'unclosed-fence', message: 'fence is not closed' };
     }
     const parsed = parseBlock(fence.code);
     if (parsed.ok) {
+      validInReply += 1;
+      if (validInReply > LIMITS.maxBlocksPerReply) {
+        const message = reasonText({ code: 'too-many-blocks', params: { max: LIMITS.maxBlocksPerReply } });
+        return { file: name, line: fence.line, ok: false, code: 'too-many-blocks', message };
+      }
       return { file: name, line: fence.line, ok: true, type: parsed.block.type };
     }
     return { file: name, line: fence.line, ok: false, code: parsed.code, message: reasonText(parsed) };

@@ -1,0 +1,1047 @@
+{
+  "generatedAt": "2026-12-23T12:09:21.791Z",
+  "rules": {
+    "maxSourceBytes": 8192,
+    "maxBlocksPerTurn": 12,
+    "expectedFallbackTasks": [
+      "H09",
+      "H10",
+      "H15",
+      "H16"
+    ]
+  },
+  "arms": {
+    "no-guide": [
+      {
+        "task": "H01",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 3168
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H02",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 340
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H03",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "invalid-field",
+            "bytes": 2849
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H04",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "unknown-field",
+            "bytes": 2771
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H05",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "unknown-field",
+            "bytes": 2749
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H06",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "table"
+        ]
+      },
+      {
+        "task": "H07",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "yaml-syntax",
+            "bytes": 2204
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H08",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 7976
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H09",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H10",
+        "expectedFallback": true,
+        "fences": 13,
+        "valid": 0,
+        "invalid": 13,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 13,
+        "types": []
+      },
+      {
+        "task": "H11",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 0,
+        "invalid": 2,
+        "unexpectedFallbackCount": 2,
+        "unexpectedFailures": [
+          {
+            "line": 3,
+            "ok": false,
+            "code": "unknown-field",
+            "bytes": 119
+          },
+          {
+            "line": 14,
+            "ok": false,
+            "code": "yaml-syntax",
+            "bytes": 321
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H12",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 0,
+        "invalid": 2,
+        "unexpectedFallbackCount": 2,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 474
+          },
+          {
+            "line": 11,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 384
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H13",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "unknown-field",
+            "bytes": 1576
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H14",
+        "expectedFallback": false,
+        "fences": 6,
+        "valid": 1,
+        "invalid": 5,
+        "unexpectedFallbackCount": 5,
+        "unexpectedFailures": [
+          {
+            "line": 10,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 381
+          },
+          {
+            "line": 35,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 294
+          },
+          {
+            "line": 54,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 326
+          },
+          {
+            "line": 75,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 293
+          },
+          {
+            "line": 94,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 159
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout"
+        ]
+      },
+      {
+        "task": "H15",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H16",
+        "expectedFallback": true,
+        "fences": 2,
+        "valid": 0,
+        "invalid": 2,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 2,
+        "types": []
+      },
+      {
+        "task": "H17",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 659
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H18",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "unknown-field",
+            "bytes": 1885
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H19",
+        "expectedFallback": false,
+        "fences": 3,
+        "valid": 1,
+        "invalid": 2,
+        "unexpectedFallbackCount": 2,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1022
+          },
+          {
+            "line": 32,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 805
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout"
+        ]
+      },
+      {
+        "task": "H20",
+        "expectedFallback": false,
+        "fences": 10,
+        "valid": 2,
+        "invalid": 8,
+        "unexpectedFallbackCount": 8,
+        "unexpectedFailures": [
+          {
+            "line": 13,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1258
+          },
+          {
+            "line": 61,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 611
+          },
+          {
+            "line": 106,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1685
+          },
+          {
+            "line": 135,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1489
+          },
+          {
+            "line": 181,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1334
+          },
+          {
+            "line": 219,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 459
+          },
+          {
+            "line": 250,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 754
+          },
+          {
+            "line": 280,
+            "ok": false,
+            "code": "body-not-allowed",
+            "bytes": 1177
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout",
+          "table"
+        ]
+      }
+    ],
+    "skill-only": [
+      {
+        "task": "H01",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "chart"
+        ]
+      },
+      {
+        "task": "H02",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "chart"
+        ]
+      },
+      {
+        "task": "H03",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "metrics"
+        ]
+      },
+      {
+        "task": "H04",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "timeline"
+        ]
+      },
+      {
+        "task": "H05",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "steps"
+        ]
+      },
+      {
+        "task": "H06",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "table"
+        ]
+      },
+      {
+        "task": "H07",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 1,
+        "unexpectedFailures": [
+          {
+            "line": 1,
+            "ok": false,
+            "code": "too-long",
+            "bytes": 2189
+          }
+        ],
+        "expectedFallbackCount": 0,
+        "types": []
+      },
+      {
+        "task": "H08",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts"
+        ]
+      },
+      {
+        "task": "H09",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H10",
+        "expectedFallback": true,
+        "fences": 13,
+        "valid": 13,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts"
+        ]
+      },
+      {
+        "task": "H11",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "progress",
+          "compare"
+        ]
+      },
+      {
+        "task": "H12",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "metrics",
+          "chart"
+        ]
+      },
+      {
+        "task": "H13",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "matrix"
+        ]
+      },
+      {
+        "task": "H14",
+        "expectedFallback": false,
+        "fences": 6,
+        "valid": 6,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout",
+          "metrics",
+          "chart",
+          "compare",
+          "timeline",
+          "progress"
+        ]
+      },
+      {
+        "task": "H15",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H16",
+        "expectedFallback": true,
+        "fences": 2,
+        "valid": 0,
+        "invalid": 2,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 2,
+        "types": []
+      },
+      {
+        "task": "H17",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts"
+        ]
+      },
+      {
+        "task": "H18",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "compare"
+        ]
+      },
+      {
+        "task": "H19",
+        "expectedFallback": false,
+        "fences": 3,
+        "valid": 3,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "timeline",
+          "steps",
+          "callout"
+        ]
+      },
+      {
+        "task": "H20",
+        "expectedFallback": false,
+        "fences": 10,
+        "valid": 10,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout",
+          "metrics",
+          "chart",
+          "compare",
+          "timeline",
+          "steps",
+          "progress",
+          "facts",
+          "matrix",
+          "table"
+        ]
+      }
+    ],
+    "skill-plus-validator": [
+      {
+        "task": "H01",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "chart"
+        ]
+      },
+      {
+        "task": "H02",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "chart"
+        ]
+      },
+      {
+        "task": "H03",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "metrics"
+        ]
+      },
+      {
+        "task": "H04",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "timeline"
+        ]
+      },
+      {
+        "task": "H05",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "steps"
+        ]
+      },
+      {
+        "task": "H06",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "table"
+        ]
+      },
+      {
+        "task": "H07",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout"
+        ]
+      },
+      {
+        "task": "H08",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts"
+        ]
+      },
+      {
+        "task": "H09",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H10",
+        "expectedFallback": true,
+        "fences": 13,
+        "valid": 13,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts",
+          "facts"
+        ]
+      },
+      {
+        "task": "H11",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "progress",
+          "compare"
+        ]
+      },
+      {
+        "task": "H12",
+        "expectedFallback": false,
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "metrics",
+          "chart"
+        ]
+      },
+      {
+        "task": "H13",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "matrix"
+        ]
+      },
+      {
+        "task": "H14",
+        "expectedFallback": false,
+        "fences": 6,
+        "valid": 6,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout",
+          "metrics",
+          "chart",
+          "compare",
+          "timeline",
+          "progress"
+        ]
+      },
+      {
+        "task": "H15",
+        "expectedFallback": true,
+        "fences": 1,
+        "valid": 0,
+        "invalid": 1,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 1,
+        "types": []
+      },
+      {
+        "task": "H16",
+        "expectedFallback": true,
+        "fences": 2,
+        "valid": 0,
+        "invalid": 2,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 2,
+        "types": []
+      },
+      {
+        "task": "H17",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "facts"
+        ]
+      },
+      {
+        "task": "H18",
+        "expectedFallback": false,
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "compare"
+        ]
+      },
+      {
+        "task": "H19",
+        "expectedFallback": false,
+        "fences": 3,
+        "valid": 3,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "timeline",
+          "steps",
+          "callout"
+        ]
+      },
+      {
+        "task": "H20",
+        "expectedFallback": false,
+        "fences": 10,
+        "valid": 10,
+        "invalid": 0,
+        "unexpectedFallbackCount": 0,
+        "unexpectedFailures": [],
+        "expectedFallbackCount": 0,
+        "types": [
+          "callout",
+          "metrics",
+          "chart",
+          "compare",
+          "timeline",
+          "steps",
+          "progress",
+          "facts",
+          "matrix",
+          "table"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "no-guide": {
+      "replies": 20,
+      "normalTasks": 16,
+      "normalZeroFallbackReplies": 1,
+      "normalFences": 34,
+      "normalValidFences": 5,
+      "normalUnexpectedFallbacks": 29,
+      "normalValidRate": 14.7,
+      "expectedFallbackTasks": 4,
+      "expectedFallbackObserved": 4
+    },
+    "skill-only": {
+      "replies": 20,
+      "normalTasks": 16,
+      "normalZeroFallbackReplies": 15,
+      "normalFences": 34,
+      "normalValidFences": 33,
+      "normalUnexpectedFallbacks": 1,
+      "normalValidRate": 97.1,
+      "expectedFallbackTasks": 4,
+      "expectedFallbackObserved": 3
+    },
+    "skill-plus-validator": {
+      "replies": 20,
+      "normalTasks": 16,
+      "normalZeroFallbackReplies": 16,
+      "normalFences": 34,
+      "normalValidFences": 34,
+      "normalUnexpectedFallbacks": 0,
+      "normalValidRate": 100,
+      "expectedFallbackTasks": 4,
+      "expectedFallbackObserved": 3
+    }
+  }
+}

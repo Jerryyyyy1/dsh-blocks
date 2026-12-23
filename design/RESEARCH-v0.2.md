@@ -93,6 +93,8 @@
 
 **试点结果（2026-12-23）**：按上面第 3 条做了一次小规模试点（5 任务 × 2 组，同家族子代理）——skill-only 与 skill + validator 都是 10/10 合法围栏、5/5 零回退，B 组每条回复的校验都是首轮通过。结论是**天花板效应**：这批任务太干净，测不出校验的收益，也没有测到它的成本；需要更难/更脏/更长的任务才有信息量。详见 `experiments/2026-12-23-skill-vs-validator/results.md`。
 
+**较难版三组对照（2026-12-23）**：20 个更难任务 × 3 组（无指南 / 只用指南 / 指南 + 发前校验）。正常任务 34 个围栏的合法率：无指南 14.7%、只用指南 97.1%、指南 + 校验 100%。指南是决定性变量；发前校验把最后一个 `too-long` 回退消掉，对应 28 次额外校验调用，边际很小，**暂不做成常驻 DSH 工具**。实验还暴露并修复了校验 CLI 未检查「每回合第 13 块」的缺口。详见 `experiments/2026-12-23-hard-skill-validator/results.md`。
+
 ## 7. 参考清单
 
 - MCP Apps SEP-1865（Stable 2026-01-26）：<https://modelcontextprotocol.org/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp>；规范源码：<https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx>

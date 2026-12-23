@@ -98,10 +98,11 @@ title: 本周发布全部完成
 
 - `node --test test/core.test.mjs`：**18 项**全过。覆盖十个类型样本、YAML 子集、取值范围、未知字段、回退原因码、表格转义/对齐、坐标轴边界（含次正规数与 `Number.MAX_VALUE`）、`source`、字典键对账。
 - `node test/ui-check.mjs`：**25 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
-- `node --test test/validate.test.mjs`：**4 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（`--json` 可机读，`-` 读标准输入，退出码 1 表示有围栏会回退），用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
+- `node --test test/validate.test.mjs`：**5 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（含第 13 块起的 `too-many-blocks`），`--json` 可机读、`-` 读标准输入，退出码 1 表示有围栏会回退，用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
+- 2026-12-23 较难版三组对照实验（20 任务 × 3 组，无指南 / 只用指南 / 指南 + 发前校验）：正常任务的围栏合法率分别为 14.7% / 97.1% / 100%；校验 CLI 额外修复了「每回合第 13 块」的检查。详见 [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md)。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
 - 2026-12-23 晚用真实桌面窗口刷新（Ctrl+R）后实拍确认：图表表头右侧的「查看数据」与「⋯」工具栏在旧消息与新消息里都正确显示（[docs/preview-chart.png](docs/preview-chart.png)）；`progress` / `facts` / `matrix` 在真实聊天里按预期渲染（[docs/preview-blocks.png](docs/preview-blocks.png)）。
-- GitHub Actions 的 `ci` 工作流已在全部 3 个提交上跑通（成功；最新为 `d309ef9`）：冻结锁文件安装 → 构建 → `node --check` → 核心 + 校验 + 组件挂载测试。
+- GitHub Actions 的 `ci` 工作流在推送的提交上全部跑通（最新 `66758f4`）：冻结锁文件安装 → 构建 → `node --check` → 核心 + 校验 + 组件挂载测试。
 
 **还没有的**：
 
@@ -148,6 +149,7 @@ dsh-blocks/
 - [design/spec.md](design/spec.md) — 设计规格（视觉规则、token 映射、边界、实现状态）
 - [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md) — 外部调研：MCP Apps、A2UI 1.0、json-render、可视化研究，以及下一批候选的取舍
 - [experiments/2026-12-23-skill-vs-validator/results.md](experiments/2026-12-23-skill-vs-validator/results.md) — 离线试点：skill-only 与 skill + 发前校验各 5 条回复，两臂都 100% 合法（天花板效应，结论与局限见文内）
+- [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md) — 较难版三组对照（20 任务 × 3 组）：无指南 14.7%、只用指南 97.1%、指南 + 校验 100%，并据此决定暂不做成常驻 DSH 工具
 - [CHANGELOG.md](CHANGELOG.md) — 版本记录
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 开发约定与新增块类型清单
 

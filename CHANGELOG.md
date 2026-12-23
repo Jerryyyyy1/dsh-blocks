@@ -20,6 +20,14 @@ All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 - Pilot experiment `experiments/2026-12-23-skill-vs-validator/` (skill-only vs skill + validator, 5 tasks per arm): both arms 100% valid fences — ceiling effect; see `results.md`.
 - GitHub Actions CI passed on all three pushed commits (latest `d309ef9`).
 
+### Fixed
+
+- `scripts/validate.mjs` now counts valid fences per document and reports `too-many-blocks` from the 13th onward, matching the client's 12-block per-turn cap; added a 13-block regression test (core+validator tests now 23/23).
+
+### Research
+
+- Harder three-arm offline experiment (`experiments/2026-12-23-hard-skill-validator/`, 20 tasks × 3 arms): normal-task fence validity 14.7% (no guide) / 97.1% (skill only) / 100% (skill + validator), 28 extra validator runs for one avoided fallback. Conclusion: keep the skill, keep the CLI, do not ship a resident DSH validator tool yet.
+
 ## 0.4.0 — 2026-12-23
 
 ### Added
