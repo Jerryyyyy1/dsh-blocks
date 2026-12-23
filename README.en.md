@@ -4,6 +4,8 @@
 
 English | [中文](README.md)
 
+**GitHub**: <https://github.com/Jerryyyyy1/dsh-blocks> · **Release**: <https://github.com/Jerryyyyy1/dsh-blocks/releases>
+
 ## Why a fenced block
 
 - **Part of the reply** — colors, type, and radii come from the host's `--dsw-*` tokens; light and dark follow the host; no hard-coded palette, no card walls.
@@ -56,6 +58,7 @@ After install, the client registers `dsh-blocks/fence` (key `dsh-block`) in `con
 
 - `node --test test/core.test.mjs`: **18/18**. Ten block samples, YAML subset, ranges, unknown fields, fallback codes, table escaping/alignment, axis edge cases (including subnormals and `Number.MAX_VALUE`), `source`, dictionary key parity.
 - `node test/ui-check.mjs`: **25/25**. Real React 19 + jsdom mounting of the built client bundle: ten blocks, streaming, fallback, per-turn 12-block cap, table overflow hint, boundary data, measured-width `viewBox` and 560px breakpoint, data toggle, “⋯” menu keyboard/outside interaction, self-contained SVG and well-formed XML, export filenames/status. **This is a component-level check, not the real DSH page.** jsdom doubles stand in for `URL.createObjectURL`, `Image`, `canvas.toBlob`, and `<a>.click()`.
+- `node --test test/validate.test.mjs`: **4/4**. `scripts/validate.mjs` scans Markdown with the same core parser as the client and reports the line and fallback reason for every `dsh-block` fence (`--json` for machines, `-` for stdin, exit 1 when a fence would fall back) — usable before sending a reply or in CI. The 12 example fences in the repo's README / guide / spec pass it.
 - Installed in the local DSH 0.3.0-rc.3 `desktop` profile: the fence layer is active, the skill loads with the current content, and logs show no `dsh-blocks` errors; the user confirmed the v0.1 blocks looked fine in the real chat.
 
 **Not yet verified**: screenshots and visual acceptance in the real DSH chat (light/dark, 200% zoom, host CSS stacking), real streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView, and a recorded GitHub Actions run (the workflow file is included; the same commands were run locally).
@@ -68,7 +71,8 @@ Node ≥ 22 and pnpm (verified with Node 24.18 and pnpm 12.3.4).
 pnpm install
 pnpm run build      # src/*.js → client.js (zero-dependency concat)
 pnpm run check      # node --check on the bundle and Host entry
-pnpm test           # core tests + jsdom mount checks
+pnpm test           # core tests + validator CLI tests + jsdom mount checks
+node scripts/validate.mjs reply.md   # optional: pre-send check for fences in a reply
 ```
 
 `client.js` is generated from `src/`; more design references live in [design/spec.md](design/spec.md) and [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the checklist for adding a block type.

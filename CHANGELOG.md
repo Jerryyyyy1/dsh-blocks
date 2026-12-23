@@ -9,6 +9,10 @@ All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 - Chart controls were hard to find in the live chat: moved the “查看数据 / View data” toggle and the “⋯” overflow menu from a small muted row below the caption into a hairline “ghost button” toolbar at the right of the chart header (next to the unit; wraps below the title in narrow columns). The expanded data table stays below the chart. A fresh chart message shows the toolbar immediately; old messages may keep their previous Markdown DOM until the window is refreshed.
 - The header is now always rendered for charts (even without a title or unit) so the toolbar never disappears.
 
+### Added
+
+- `scripts/validate.mjs` — a pre-send / CI validator that scans Markdown for `dsh-block` fences with the same core parser as the client, reports the line and fallback reason, supports `--json` and stdin (`-`), and exits 1 when any fence would fall back. Four tests in `test/validate.test.mjs`; wired into `pnpm test` / `pnpm run validate`.
+
 ## 0.4.0 — 2026-12-23
 
 ### Added

@@ -4,6 +4,8 @@
 
 中文 | [English](README.en.md)
 
+**GitHub**：<https://github.com/Jerryyyyy1/dsh-blocks> · **Release**：<https://github.com/Jerryyyyy1/dsh-blocks/releases>
+
 ## 为什么是围栏
 
 - **是回复的一部分**：块用宿主 `--dsw-*` 主题变量、宿主字体与圆角，亮/暗自动跟随；不写死配色，不画卡片墙。
@@ -92,6 +94,7 @@ title: 本周发布全部完成
 
 - `node --test test/core.test.mjs`：**18 项**全过。覆盖十个类型样本、YAML 子集、取值范围、未知字段、回退原因码、表格转义/对齐、坐标轴边界（含次正规数与 `Number.MAX_VALUE`）、`source`、字典键对账。
 - `node test/ui-check.mjs`：**25 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
+- `node --test test/validate.test.mjs`：**4 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（`--json` 可机读，`-` 读标准输入，退出码 1 表示有围栏会回退），用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
 
 **还没有的**：
@@ -108,7 +111,8 @@ title: 本周发布全部完成
 pnpm install
 pnpm run build      # src/*.js → client.js（零依赖拼接）
 pnpm run check      # node --check 产物与 Host 入口
-pnpm test           # 核心测试 + jsdom 组件检查
+pnpm test           # 核心测试 + 校验 CLI 测试 + jsdom 组件检查
+node scripts/validate.mjs reply.md   # 可选：发前预检回复里的 dsh-block 围栏
 ```
 
 - `client.js` 是生成物；改 `src/` 后必须重新 build。
