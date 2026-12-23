@@ -101,12 +101,12 @@ title: 本周发布全部完成
 - `node --test test/validate.test.mjs`：**4 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（`--json` 可机读，`-` 读标准输入，退出码 1 表示有围栏会回退），用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
 - 2026-12-23 晚用真实桌面窗口刷新（Ctrl+R）后实拍确认：图表表头右侧的「查看数据」与「⋯」工具栏在旧消息与新消息里都正确显示（[docs/preview-chart.png](docs/preview-chart.png)）；`progress` / `facts` / `matrix` 在真实聊天里按预期渲染（[docs/preview-blocks.png](docs/preview-blocks.png)）。
+- GitHub Actions 的 `ci` 工作流已在全部 3 个提交上跑通（成功；最新为 `d309ef9`）：冻结锁文件安装 → 构建 → `node --check` → 核心 + 校验 + 组件挂载测试。
 
 **还没有的**：
 
 - 亮/暗两种主题的实拍、200% 缩放、真实流式切换抓帧尚未做。
 - 导出按钮在 DSH 桌面 WebView 中的实际下载/保存行为与 PNG 实际观感尚未实机验证。
-- GitHub Actions 的 CI 跑通记录（配置文件在 `.github/workflows/ci.yml`，仅在本地跑了相同命令）。
 
 ## 开发
 

@@ -18,6 +18,7 @@ All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 - `design/index.html` now shows all ten block types (added `progress`, `matrix`, `facts` samples + their source snippets and narrow-screen styles); the design check passes 5 states × 2 sizes.
 - Real DSH window screenshots added as `docs/preview-blocks.png` and `docs/preview-chart.png`, embedded in both READMEs; real-page Ctrl+R refresh confirmed the chart header toolbar on old and new messages.
 - Pilot experiment `experiments/2026-12-23-skill-vs-validator/` (skill-only vs skill + validator, 5 tasks per arm): both arms 100% valid fences — ceiling effect; see `results.md`.
+- GitHub Actions CI passed on all three pushed commits (latest `d309ef9`).
 
 ## 0.4.0 — 2026-12-23
 

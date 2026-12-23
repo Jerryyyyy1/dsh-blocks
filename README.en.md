@@ -65,8 +65,9 @@ After install, the client registers `dsh-blocks/fence` (key `dsh-block`) in `con
 - `node --test test/validate.test.mjs`: **4/4**. `scripts/validate.mjs` scans Markdown with the same core parser as the client and reports the line and fallback reason for every `dsh-block` fence (`--json` for machines, `-` for stdin, exit 1 when a fence would fall back) — usable before sending a reply or in CI. The 12 example fences in the repo's README / guide / spec pass it.
 - Installed in the local DSH 0.3.0-rc.3 `desktop` profile: the fence layer is active, the skill loads with the current content, and logs show no `dsh-blocks` errors; the user confirmed the v0.1 blocks looked fine in the real chat.
 - Confirmed with real desktop-window screenshots after a Ctrl+R refresh (2026-12-23): the "View data" / "⋯" toolbar at the right of the chart header renders on both old and new messages ([docs/preview-chart.png](docs/preview-chart.png)); `progress` / `facts` / `matrix` render as designed in the real chat ([docs/preview-blocks.png](docs/preview-blocks.png)).
+- GitHub Actions `ci` has passed on all three pushed commits (latest `d309ef9`): frozen-lockfile install → build → `node --check` → core + validator + jsdom mount checks.
 
-**Not yet verified**: light/dark screenshots, 200% zoom and frame-by-frame streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView, and a recorded GitHub Actions run (the workflow file is included; the same commands were run locally).
+**Not yet verified**: light/dark screenshots, 200% zoom and frame-by-frame streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView.
 
 ## Development
 
