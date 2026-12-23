@@ -1,0 +1,146 @@
+{
+  "arms": {
+    "skill-only": [
+      {
+        "task": "P1",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "metrics",
+          "callout"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P2",
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "types": [
+          "compare"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P3",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "timeline",
+          "steps"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P4",
+        "fences": 3,
+        "valid": 3,
+        "invalid": 0,
+        "types": [
+          "progress",
+          "facts",
+          "matrix"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P5",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "table",
+          "callout"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      }
+    ],
+    "skill-plus-validator": [
+      {
+        "task": "P1",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "metrics",
+          "callout"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P2",
+        "fences": 1,
+        "valid": 1,
+        "invalid": 0,
+        "types": [
+          "compare"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P3",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "timeline",
+          "steps"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P4",
+        "fences": 3,
+        "valid": 3,
+        "invalid": 0,
+        "types": [
+          "progress",
+          "facts",
+          "matrix"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      },
+      {
+        "task": "P5",
+        "fences": 2,
+        "valid": 2,
+        "invalid": 0,
+        "types": [
+          "table",
+          "callout"
+        ],
+        "failures": [],
+        "zeroFallbackReply": true
+      }
+    ]
+  },
+  "summary": {
+    "skill-only": {
+      "replies": 5,
+      "repliesWithZeroFallback": 5,
+      "fences": 10,
+      "valid": 10,
+      "invalid": 0,
+      "validRate": 100
+    },
+    "skill-plus-validator": {
+      "replies": 5,
+      "repliesWithZeroFallback": 5,
+      "fences": 10,
+      "valid": 10,
+      "invalid": 0,
+      "validRate": 100
+    }
+  }
+}

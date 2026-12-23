@@ -38,6 +38,7 @@
     "CONTRIBUTING.md",
     "guides",
     "design",
+    "docs",
     "icon.svg"
   ],
   "scripts": {

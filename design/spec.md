@@ -1,6 +1,6 @@
 # dsh-blocks 设计规格
 
-> 状态：**已按本规格实现并装入本机 profile（v0.4.1，2026-12-23）**。设计样张仍是视觉基准；实现差异与验证边界见 §13，v0.2 的研究依据见 `design/RESEARCH-v0.2.md`。v0.4 新增的 `progress` / `facts` / `matrix` 三块视觉规则在 `src/styles.js` 与本节末的实现说明里；`design/index.html` 仍是七块样张，尚未补三块样张。
+> 状态：**已按本规格实现并装入本机 profile（v0.4.1，2026-12-23）**。设计样张仍是视觉基准；实现差异与验证边界见 §13，v0.2 的研究依据见 `design/RESEARCH-v0.2.md`。v0.4 新增的 `progress` / `facts` / `matrix` 三块视觉规则在 `src/styles.js` 与本节末的实现说明里；`design/index.html` 已补上三块样张（十种块齐全）。
 > 版本：v0.1 · 2026-12 · 对应样张 `design/index.html`
 
 ## 1. 它是什么
@@ -52,7 +52,7 @@ title: 本周发布全部完成
 - 通用字段：`type`（必填）、`title`（可选）。
 - `callout` 用单独一行 `---` 把元数据和正文分开；正文只支持 `**粗体**`、`` `行内代码` `` 与换行，不解析 HTML。
 
-### 3.1 七种块
+### 3.1 块类型（十种）
 
 | type | 必填 | 可选 | 约束 | 渲染 |
 |---|---|---|---|---|
@@ -134,14 +134,14 @@ dsh-blocks/
 
 插件只负责"会渲染"，还要保证模型"会写"：
 
-- 随包带一份**生成指南**（DSH skill 或规则文档），写清：七种类型、字段、上限、什么时候用什么块、什么时候不用（块不替代正文叙述）。用户可以在会话里启用它，也可以由 preset 挂载。
+- 随包带一份**生成指南**（DSH skill 或规则文档），写清：十种类型、字段、上限、什么时候用什么块、什么时候不用（块不替代正文叙述）。用户可以在会话里启用它，也可以由 preset 挂载。
 - 可选：提供 `dsh_blocks_guide` 工具，按类型返回 schema，上下文占用更小；不默认注入系统提示，尊重各 preset。
 - 指南里的建议：先给结论再放块；指标 2–6 项；图只在有趋势/对比时用且 ≤ 24 点；对照只在真二选一时用；步骤/时间线不超过 12 项；表 > 8 列时拆表或改用要点。
 
 ## 8. 验收清单
 
 **功能**
-- [ ] 七种块各至少一个样例正确渲染
+- [ ] 十种块各至少一个样例正确渲染（设计样张已覆盖十种）
 - [ ] 回退样例：未知 type、缺必填、缺 `---` 正文、坏 YAML、`value` 非数、`data` 仅 1 项、`data` 25 项、单块 > 8 KB、单条回复第 13 块
 - [ ] streaming 显示代码块，结束切换为图块；中途不闪不跳
 - [ ] 刷新页面 / 重开会话后仍渲染（只依赖围栏文本）
@@ -201,7 +201,7 @@ dsh-blocks/
 
 - 包：`dsh-blocks/`（`package.json` 的 `dsh.client`、`./client` 导出、`packages` 文件列表、`engines.dsh: ^0.3.0-rc.3`）；已通过 `plugin_manager install_bundle` 以本地 link 装入 profile `desktop`，`cordis_inspect` 的 client Slots 里 `dsh-blocks/fence`（key `dsh-block`）active。
 - `client.js` 为 `src/core.js` + `locales.js` + `styles.js` + `view.js` + `plugin.js` 的零依赖拼接产物（约 64 KB），运行时只 `require('react')`。
-- 七种块 + 回退 + 流式显示原文 + `zh`/`en` 字典 + 每回合 12 块上限（`[data-chat-turn]`，后备 `[data-chat-flow-key]`）+ 表格溢出提示 + `figure`/`region`/`list` 等可访问性角色。
+- 十种块 + 回退 + 流式显示原文 + `zh`/`en` 字典 + 每回合 12 块上限（`[data-chat-turn]`，后备 `[data-chat-flow-key]`）+ 表格溢出提示 + `figure`/`region`/`list` 等可访问性角色。
 - Host 半边把 `guides/SKILL.md` 注册为运行时 skill `dsh-blocks`（`ctx.inject(['skills'], …)`）。
 - 视觉样式从设计样张的块样式移植并加 `.dshb` 作用域；设计稿中样张外壳（topbar/stage/notes、语法揭示、按键）不在插件里。
 - v0.2（研究与细节精修）：①图表“查看数据”折叠表（`aria-expanded`、`role="region"`、可聚焦；v0.4.1 起入口移到表头右侧）；②柱/点原生 `<title>` 悬停提示；③通用可选 `source` 行（十种类型，空值/ null 视为未写）；④极小正值柱保底 2px；⑤`text-wrap: pretty`、细滚动条与 `scrollbar-color`、切换按钮与数据区的 `:focus-visible` 环。
@@ -237,3 +237,6 @@ dsh-blocks/
 - v0.3 的导出在 jsdom 里用替身验证了“按钮 → 生成自包含 SVG → 触发下载 / 走 PNG 编码路径 → 状态文案”；真实浏览器的下载、桌面 WebView 是否放行 `a[download]`、SVG 在 `<img>` 里的字体栅格化都还没实机验证。这是下一步最该用真实图表点一次的地方。
 - v0.4 的 `progress` / `facts` / `matrix` 只过了核心与组件挂载测试；尚未在真实 DSH 聊天里实拍，也没有用户视觉反馈。CI 工作流未在 GitHub 上实际跑过；TLS/actions 版本以 GitHub 现状为准。
 - v0.4.1 修复：用户在真实聊天里没找到图表的数据开关与「⋯」菜单。把两个入口从图表/说明下方的 12px 小字行移到**图表表头右侧**并加细边框，更易发现（窄栏折行）。仍是组件级测试（25 项）；真实页面里旧消息的 Markdown DOM 可能缓存旧渲染，需要刷新窗口（Ctrl+R）才能看到工具栏；新发出的图表使用新布局。此项实拍仍待用户确认。
+- 设计样张 `design/index.html`（十种块）通过设计工作台的 `check_design`：5 屏 × 1440×900 / 390×844 全部通过。
+- 2026-12-23 晚在真实 DSH 桌面窗口刷新（Ctrl+R）后实拍确认：图表表头工具栏在旧消息（v0.3 时的图）与新消息里都正常显示；`progress` / `facts` / `matrix` 的实机渲染与样张一致（截图见 `docs/preview-chart.png`、`docs/preview-blocks.png`）。
+- 发前校验的离线试点（`experiments/2026-12-23-skill-vs-validator/`）：5 任务 × 2 组、同家族子代理，skill-only 与 skill + validator 均为 10/10 合法围栏、5/5 零回退；B 组全部首轮通过校验。样本太小且任务干净，属天花板效应，不能据此断言校验工具无用或 skill-only 永远正确。

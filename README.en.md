@@ -6,6 +6,10 @@ English | [中文](README.md)
 
 **GitHub**: <https://github.com/Jerryyyyy1/dsh-blocks> · **Release**: <https://github.com/Jerryyyyy1/dsh-blocks/releases>
 
+![The progress, facts, and matrix blocks in a real DSH chat window](docs/preview-blocks.png)
+
+*A real DSH 0.3.0-rc.3 chat window (2026-12-23): `progress` / `facts` / `matrix`; see also the [chart header toolbar screenshot](docs/preview-chart.png).*
+
 ## Why a fenced block
 
 - **Part of the reply** — colors, type, and radii come from the host's `--dsw-*` tokens; light and dark follow the host; no hard-coded palette, no card walls.
@@ -60,8 +64,9 @@ After install, the client registers `dsh-blocks/fence` (key `dsh-block`) in `con
 - `node test/ui-check.mjs`: **25/25**. Real React 19 + jsdom mounting of the built client bundle: ten blocks, streaming, fallback, per-turn 12-block cap, table overflow hint, boundary data, measured-width `viewBox` and 560px breakpoint, data toggle, “⋯” menu keyboard/outside interaction, self-contained SVG and well-formed XML, export filenames/status. **This is a component-level check, not the real DSH page.** jsdom doubles stand in for `URL.createObjectURL`, `Image`, `canvas.toBlob`, and `<a>.click()`.
 - `node --test test/validate.test.mjs`: **4/4**. `scripts/validate.mjs` scans Markdown with the same core parser as the client and reports the line and fallback reason for every `dsh-block` fence (`--json` for machines, `-` for stdin, exit 1 when a fence would fall back) — usable before sending a reply or in CI. The 12 example fences in the repo's README / guide / spec pass it.
 - Installed in the local DSH 0.3.0-rc.3 `desktop` profile: the fence layer is active, the skill loads with the current content, and logs show no `dsh-blocks` errors; the user confirmed the v0.1 blocks looked fine in the real chat.
+- Confirmed with real desktop-window screenshots after a Ctrl+R refresh (2026-12-23): the "View data" / "⋯" toolbar at the right of the chart header renders on both old and new messages ([docs/preview-chart.png](docs/preview-chart.png)); `progress` / `facts` / `matrix` render as designed in the real chat ([docs/preview-blocks.png](docs/preview-blocks.png)).
 
-**Not yet verified**: screenshots and visual acceptance in the real DSH chat (light/dark, 200% zoom, host CSS stacking), real streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView, and a recorded GitHub Actions run (the workflow file is included; the same commands were run locally).
+**Not yet verified**: light/dark screenshots, 200% zoom and frame-by-frame streaming transitions, actual download/save behavior and PNG rasterization in the DSH desktop WebView, and a recorded GitHub Actions run (the workflow file is included; the same commands were run locally).
 
 ## Development
 
@@ -75,7 +80,7 @@ pnpm test           # core tests + validator CLI tests + jsdom mount checks
 node scripts/validate.mjs reply.md   # optional: pre-send check for fences in a reply
 ```
 
-`client.js` is generated from `src/`; more design references live in [design/spec.md](design/spec.md) and [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md). See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the checklist for adding a block type.
+`client.js` is generated from `src/`; more design references live in [design/spec.md](design/spec.md), [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md) and the pilot in [experiments/2026-12-23-skill-vs-validator/results.md](experiments/2026-12-23-skill-vs-validator/results.md) (skill-only vs skill + validator: both arms 10/10 valid fences — a ceiling effect). See [CONTRIBUTING.md](CONTRIBUTING.md) for conventions and the checklist for adding a block type.
 
 ## License
 

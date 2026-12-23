@@ -40,20 +40,23 @@
   <section class="masthead" aria-labelledby="page-title">
     <p class="eyebrow"><b>DSH 插件设计稿</b>　·　dsh-blocks　·　2026-12</p>
     <h1 class="title" id="page-title">回复里的图文块</h1>
-    <p class="deck">给 DSH 的回复加六个块：提示、数字、图表、对照、时间线与步骤，再把普通表格收拾干净。它们和正文共用同一套主题，亮暗自动跟随，窄栏自动重排。</p>
+    <p class="deck">给 DSH 的回复加十种块：提示、数字、进度、图表、对照、时间线、步骤、四象限、表格与事实。它们和正文共用同一套主题，亮暗自动跟随，窄栏自动重排。</p>
     <div class="meta">
-      <span>6 个块 + 表格增强</span>
+      <span>10 种块（含表格）</span>
       <span>颜色、字体、圆角全部取自 <code>--dsw-*</code></span>
       <span>纯本地渲染 · 解析失败自动回退</span>
     </div>
     <nav class="index" aria-label="本页样张索引">
       <a href="#b-callout"><span>01</span>提示</a>
       <a href="#b-metrics"><span>02</span>指标</a>
-      <a href="#b-chart"><span>03</span>图表</a>
-      <a href="#b-compare"><span>04</span>对照</a>
-      <a href="#b-timeline"><span>05</span>时间线</a>
-      <a href="#b-steps"><span>06</span>步骤</a>
-      <a href="#b-table"><span>07</span>表格</a>
+      <a href="#b-progress"><span>03</span>进度</a>
+      <a href="#b-chart"><span>04</span>图表</a>
+      <a href="#b-compare"><span>05</span>对照</a>
+      <a href="#b-timeline"><span>06</span>时间线</a>
+      <a href="#b-steps"><span>07</span>步骤</a>
+      <a href="#b-table"><span>08</span>表格</a>
+      <a href="#b-matrix"><span>09</span>四象限</a>
+      <a href="#b-facts"><span>10</span>事实</a>
     </nav>
   </section>
 
@@ -131,7 +134,43 @@ items:
     note: 较上周
 ```</pre>
 
-      <!-- 03 chart -->
+      <div class="blk-heading">本周上线进度</div>
+      <div class="blk blk-progress" id="b-progress" role="list" aria-label="进度">
+        <div class="prg" data-tone="good" role="listitem">
+          <div class="prg-head"><span class="prg-label">灰度 10% 验证</span><span class="prg-value">100<span class="unit">%</span></span></div>
+          <div class="prg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="灰度 10% 验证"><span class="prg-fill" style="width:100%"></span></div>
+          <div class="prg-note">30 分钟观察窗口内无异常</div>
+        </div>
+        <div class="prg" data-tone="good" role="listitem">
+          <div class="prg-head"><span class="prg-label">全量发布</span><span class="prg-value">100<span class="unit">%</span></span></div>
+          <div class="prg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="全量发布"><span class="prg-fill" style="width:100%"></span></div>
+          <div class="prg-note">11:00 完成，无回滚</div>
+        </div>
+        <div class="prg" data-tone="warn" role="listitem">
+          <div class="prg-head"><span class="prg-label">复盘纪要</span><span class="prg-value">60<span class="unit">%</span></span></div>
+          <div class="prg-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-label="复盘纪要"><span class="prg-fill" style="width:60%"></span></div>
+          <div class="prg-note">还剩两项待确认</div>
+        </div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: progress
+title: 本周上线进度
+items:
+  - label: 灰度 10% 验证
+    value: 100
+    tone: good
+    note: 30 分钟观察窗口内无异常
+  - label: 全量发布
+    value: 100
+    tone: good
+    note: 11:00 完成，无回滚
+  - label: 复盘纪要
+    value: 60
+    tone: warn
+    note: 还剩两项待确认
+```</pre>
+
+      <!-- 04 chart -->
       <div class="blk blk-chart" id="b-chart">
         <div class="chart-head">
           <span class="chart-title">周均发布耗时</span>
@@ -423,6 +462,45 @@ items:
 | api-gateway | `v2.14.0` | 16 分钟 | 成功 |
 | billing-core | `v1.8.3` | 21 分钟 | 成功 |
 | search-index | `v0.9.7` | 22 分钟 | 成功 |</pre>
+
+      <div class="blk-heading">遗留风险怎么排（示例）</div>
+      <div class="blk blk-matrix" id="b-matrix" role="group" aria-label="遗留风险怎么排（示例）">
+        <div class="mx-grid">
+          <div class="mx-cell"><div class="mx-cell-title">顺手修</div><ul class="mx-points"><li>索引偶发变慢</li></ul></div>
+          <div class="mx-cell"><div class="mx-cell-title">立即处理</div><ul class="mx-points"><li>灰度期错误率升高</li></ul></div>
+          <div class="mx-cell"><div class="mx-cell-title">先观察</div><ul class="mx-points"><li>仪表盘告警延迟</li></ul></div>
+          <div class="mx-cell"><div class="mx-cell-title">预备方案</div><ul class="mx-points"><li>全量后回滚脚本</li></ul></div>
+        </div>
+        <div class="mx-axis-row"><span class="mx-axis">纵向：概率低 → 概率高</span><span class="mx-axis">横向：影响小 → 影响大</span></div>
+      </div>
+      <pre class="blk-src">```dsh-block
+type: matrix
+title: 遗留风险怎么排（示例）
+x: { low: 影响小, high: 影响大 }
+y: { low: 概率低, high: 概率高 }
+cells:
+  - { title: 顺手修, points: [索引偶发变慢] }
+  - { title: 立即处理, points: [灰度期错误率升高] }
+  - { title: 先观察, points: [仪表盘告警延迟] }
+  - { title: 预备方案, points: [全量后回滚脚本] }
+```</pre>
+
+      <div class="blk-heading">本次发布速览</div>
+      <dl class="blk blk-facts" id="b-facts">
+        <div class="fact"><dt>发布时间</dt><dd>周三 10:00–11:00</dd></div>
+        <div class="fact"><dt>涉及服务</dt><dd>web-console 等 4 个服务</dd></div>
+        <div class="fact"><dt>回滚窗口</dt><dd>≤ 1 分钟</dd></div>
+        <div class="fact"><dt>需拍板</dt><dd>灰度窗口时长、索引顺延</dd></div>
+      </dl>
+      <pre class="blk-src">```dsh-block
+type: facts
+title: 本次发布速览
+items:
+  - { label: 发布时间, value: "周三 10:00–11:00" }
+  - { label: 涉及服务, value: "web-console 等 4 个服务" }
+  - { label: 回滚窗口, value: "≤ 1 分钟" }
+  - { label: 需拍板, value: 灰度窗口时长、索引顺延 }
+```</pre>
 
       <p>还有两处需要你拍板：</p>
       <ul>

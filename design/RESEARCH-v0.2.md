@@ -91,6 +91,8 @@
 3. **指南 + 校验工具**：让模型针对同一批 20 个真实问题写块，对比“只用 skill”与“skill + 生成前校验”的首轮合法率与回退原因分布。先离线做，不动线上。
 4. **不要做的度量**：在没有用户同意的情况下加埋点。用离线样本与用户主动反馈。
 
+**试点结果（2026-12-23）**：按上面第 3 条做了一次小规模试点（5 任务 × 2 组，同家族子代理）——skill-only 与 skill + validator 都是 10/10 合法围栏、5/5 零回退，B 组每条回复的校验都是首轮通过。结论是**天花板效应**：这批任务太干净，测不出校验的收益，也没有测到它的成本；需要更难/更脏/更长的任务才有信息量。详见 `experiments/2026-12-23-skill-vs-validator/results.md`。
+
 ## 7. 参考清单
 
 - MCP Apps SEP-1865（Stable 2026-01-26）：<https://modelcontextprotocol.org/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp>；规范源码：<https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx>

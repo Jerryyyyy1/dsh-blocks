@@ -6,6 +6,10 @@
 
 **GitHub**：<https://github.com/Jerryyyyy1/dsh-blocks> · **Release**：<https://github.com/Jerryyyyy1/dsh-blocks/releases>
 
+![DSH 聊天里的 progress、facts、matrix 三个块（真实窗口截图）](docs/preview-blocks.png)
+
+*真实 DSH 0.3.0-rc.3 聊天窗口截图（2026-12-23）：`progress` / `facts` / `matrix`；[图表表头的“查看数据 / ⋯”工具栏截图](docs/preview-chart.png)。*
+
 ## 为什么是围栏
 
 - **是回复的一部分**：块用宿主 `--dsw-*` 主题变量、宿主字体与圆角，亮/暗自动跟随；不写死配色，不画卡片墙。
@@ -46,7 +50,7 @@ title: 本周发布全部完成
 ```
 ````
 
-更多例子见 [design/index.html](design/index.html)（设计样张，可直接用浏览器打开）。
+更多例子见 [design/index.html](design/index.html)（十种块的设计样张，可直接用浏览器打开）。
 
 ## 安装
 
@@ -96,11 +100,12 @@ title: 本周发布全部完成
 - `node test/ui-check.mjs`：**25 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
 - `node --test test/validate.test.mjs`：**4 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（`--json` 可机读，`-` 读标准输入，退出码 1 表示有围栏会回退），用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
+- 2026-12-23 晚用真实桌面窗口刷新（Ctrl+R）后实拍确认：图表表头右侧的「查看数据」与「⋯」工具栏在旧消息与新消息里都正确显示（[docs/preview-chart.png](docs/preview-chart.png)）；`progress` / `facts` / `matrix` 在真实聊天里按预期渲染（[docs/preview-blocks.png](docs/preview-blocks.png)）。
 
 **还没有的**：
 
-- 真实 DSH 聊天页的截图、逐屏视觉验收（亮/暗、200% 缩放、宿主 CSS 叠加）、真实流式切换抓帧。
-- 导出按钮在 DSH 桌面 WebView 中的实际下载/保存行为与 PNG 实际观感。
+- 亮/暗两种主题的实拍、200% 缩放、真实流式切换抓帧尚未做。
+- 导出按钮在 DSH 桌面 WebView 中的实际下载/保存行为与 PNG 实际观感尚未实机验证。
 - GitHub Actions 的 CI 跑通记录（配置文件在 `.github/workflows/ci.yml`，仅在本地跑了相同命令）。
 
 ## 开发
@@ -142,6 +147,7 @@ dsh-blocks/
 - [guides/SKILL.md](guides/SKILL.md) — 十种块的语法、示例、选择建议
 - [design/spec.md](design/spec.md) — 设计规格（视觉规则、token 映射、边界、实现状态）
 - [design/RESEARCH-v0.2.md](design/RESEARCH-v0.2.md) — 外部调研：MCP Apps、A2UI 1.0、json-render、可视化研究，以及下一批候选的取舍
+- [experiments/2026-12-23-skill-vs-validator/results.md](experiments/2026-12-23-skill-vs-validator/results.md) — 离线试点：skill-only 与 skill + 发前校验各 5 条回复，两臂都 100% 合法（天花板效应，结论与局限见文内）
 - [CHANGELOG.md](CHANGELOG.md) — 版本记录
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 开发约定与新增块类型清单
 
