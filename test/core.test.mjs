@@ -6,6 +6,7 @@ import {
   parseBlock, parseYaml, parseGFMTable, axisFor, formatNumber, utf8Length, LIMITS,
   repairBlockSource,
 } from '../src/core.js';
+import { shouldAutoDetect, unwrapAutoFence, AUTO_FENCE_MAX_BYTES } from '../src/auto.js';
 import { ZH, EN } from '../src/locales.js';
 
 const lines = arr => arr.join('\n');
@@ -319,4 +320,33 @@ test('repairBlockSource fixes common model slips without touching valid blocks',
   const fixed3 = parseBlock(calloutBody);
   assert.equal(fixed3.ok, true, JSON.stringify(fixed3));
   assert.equal(fixed3.block.body, '一切正常');
+});
+
+test('shouldAutoDetect upgrades plain type fences but leaves code, math and prose alone', () => {
+  const block = 'type: callout\ntitle: 结论\n---\n一切正常';
+  assert.equal(shouldAutoDetect(block), true);
+  assert.equal(shouldAutoDetect('\n' + block), true);
+  assert.equal(shouldAutoDetect(block, '', 'title=示例'), true);
+  for (const lang of ['', 'text', 'txt', 'plain']) {
+    assert.equal(shouldAutoDetect(block, lang), true, lang);
+  }
+  assert.equal(shouldAutoDetect('type: unknown\nfoo: bar'), false);
+  assert.equal(shouldAutoDetect('hello\ntype: callout\n---\nhi'), false);
+  for (const lang of ['', 'text', 'plain']) {
+    assert.equal(shouldAutoDetect('const x = 1;', lang), false);
+  }
+  for (const lang of ['js', 'yaml', 'json', 'python', 'sql', 'mermaid', 'math', 'latex']) {
+    assert.equal(shouldAutoDetect(block, lang), false, lang);
+  }
+  assert.equal(shouldAutoDetect(block, 'js title=x'), false);
+  assert.equal(shouldAutoDetect(block, 'x'.repeat(21)), false);
+  assert.equal(shouldAutoDetect('type: facts\nitems:\n  - { label: a, value: ' + 'x'.repeat(AUTO_FENCE_MAX_BYTES) + ' }'), false);
+});
+
+test('unwrapAutoFence strips one accidental nested fence and leaves normal bodies untouched', () => {
+  const wrapped = '\n```yaml\ntype: facts\nitems:\n  - { label: a, value: b }\n```\n';
+  assert.equal(unwrapAutoFence(wrapped), 'type: facts\nitems:\n  - { label: a, value: b }');
+  const plain = 'type: facts\nitems:\n  - { label: a, value: b }';
+  assert.equal(unwrapAutoFence(plain), plain);
+  assert.equal(shouldAutoDetect(wrapped, ''), true);
 });

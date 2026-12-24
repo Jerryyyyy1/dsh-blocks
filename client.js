@@ -717,8 +717,9 @@ const AUTO_FENCE_MAX_BYTES = 16384;
 const BLOCK_HEAD = /^[ \t]*type:[ \t]*["']?(callout|metrics|chart|compare|timeline|steps|progress|facts|matrix|table)["']?[ \t]*(?:#.*)?$/;
 
 const CODE_SIGNALS = [
-  // programming languages / shell / config
-  /^(?:js|javascript|jsx|ts|typescript|tsx|py|python|sh|bash|zsh|powershell|ps1|cmd|bat|shell|html|css|scss|less|json|jsonc|yaml|yml|toml|ini|xml|sql|go|rust|rs|java|kt|kotlin|swift|c|cpp|c\+\+|csharp|cs|php|rb|ruby|lua|r|scala|dart|elixir|hs|haskell|clj|clojure|dockerfile|docker|makefile|make|cmake|gradle|nginx|apache|diff|patch|gitignore|env|dotenv|graphql|gql|proto|solidity|vue|svelte|astro|markdown|md|text|txt|plain|plaintext|log|csv)$/i,
+  // programming languages / shell / config (plain / txt / text are intentionally
+  // allowed: unlabeled or plain-text fences are how many models emit blocks)
+  /^(?:js|javascript|jsx|ts|typescript|tsx|py|python|sh|bash|zsh|powershell|ps1|cmd|bat|shell|html|css|scss|less|json|jsonc|yaml|yml|toml|ini|xml|sql|go|rust|rs|java|kt|kotlin|swift|c|cpp|c\+\+|csharp|cs|php|rb|ruby|lua|r|scala|dart|elixir|hs|haskell|clj|clojure|dockerfile|docker|makefile|make|cmake|gradle|nginx|apache|diff|patch|gitignore|env|dotenv|graphql|gql|proto|solidity|vue|svelte|astro|markdown|md|log|csv)$/i,
   // fences with info string like "js title=..." or "python {1,3}"
   /^(?:js|javascript|jsx|ts|typescript|tsx|py|python|sh|bash|html|css|json|yaml|yml|sql|go|rust|java|cpp|diff|patch)\b/i,
   // data / diagram / math fences that are intentionally not dsh-blocks

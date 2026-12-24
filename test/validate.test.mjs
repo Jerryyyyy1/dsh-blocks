@@ -71,3 +71,74 @@ test('validate.mjs rejects the 13th valid block in a single reply like the clien
     assert.equal(blocksOut[12].code, 'too-many-blocks');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('validate.mjs checks plain auto-detected fences and skips code/math fences like the client', () => {
+  const source = [
+    '# 回复',
+    '',
+    '```text',
+    'type: facts',
+    'items:',
+    '  - { label: 状态, value: 正常 }',
+    '```',
+    '',
+    '```python',
+    'type: callout',
+    '---',
+    'not a block',
+    '```',
+    '',
+    '```',
+    'type: chart',
+    'title: 测试用例',
+    'data:',
+    '  - { label: A, value: 1 }',
+    '  - { label: B, value: 2 }',
+    '```',
+  ].join('\n') + '\n';
+  const result = run(['-', '--json'], source);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const blocks = JSON.parse(result.stdout)[0].blocks;
+  assert.equal(blocks.length, 2, JSON.stringify(blocks));
+  assert.equal(blocks[0].line, 3);
+  assert.equal(blocks[0].ok, true);
+  assert.equal(blocks[0].type, 'facts');
+  assert.equal(blocks[1].line, 15);
+  assert.equal(blocks[1].ok, true);
+  assert.equal(blocks[1].type, 'chart');
+});
+
+test('validate.mjs keeps explicit dsh-block fences and per-reply cap aligned with auto-detected ones', () => {
+  const blocks = Array.from({ length: 13 }, (_, i) => [
+    '```',
+    'type: facts',
+    'items:',
+    '  - { label: k' + i + ', value: v' + i + ' }',
+    '```',
+  ].join('\n'));
+  blocks[0] = blocks[0].replace('```', '```dsh-block');
+  const result = run(['-', '--json'], blocks.join('\n\n') + '\n');
+  assert.equal(result.status, 1);
+  const out = JSON.parse(result.stdout)[0].blocks;
+  assert.equal(out.length, 13);
+  assert.equal(out.slice(0, 12).filter(b => !b.ok).length, 0);
+  assert.equal(out[12].code, 'too-many-blocks');
+});
+
+test('validate.mjs finds samples nested inside an outer documentation fence', () => {
+  const source = [
+    '````markdown',
+    '```dsh-block',
+    'type: facts',
+    'items:',
+    '  - { label: a, value: b }',
+    '```',
+    '````',
+  ].join('\n') + '\n';
+  const result = run(['-', '--json'], source);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const blocks = JSON.parse(result.stdout)[0].blocks;
+  assert.equal(blocks.length, 1, JSON.stringify(blocks));
+  assert.equal(blocks[0].line, 2);
+  assert.equal(blocks[0].type, 'facts');
+});

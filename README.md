@@ -99,7 +99,7 @@ title: 本周发布全部完成
 
 - `node --test test/core.test.mjs`：**19 项**全过。覆盖十个类型样本、YAML 子集、取值范围、未知字段、回退原因码、表格转义/对齐、坐标轴边界（含次正规数与 `Number.MAX_VALUE`）、`source`、字典键对账、机械纠错 `repairBlockSource`。
 - `node test/ui-check.mjs`：**26 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态、通配自动识别层（普通围栏升级 / 代码与数学透传 / streaming 透传 / 误套 yaml 外壳 / 非法块回退）与两个槽注册选项。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
-- `node --test test/validate.test.mjs`：**5 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（含第 13 块起的 `too-many-blocks`），`--json` 可机读、`-` 读标准输入，退出码 1 表示有围栏会回退，用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
+- `node --test test/validate.test.mjs`：**10 项**全过。`scripts/validate.mjs` 用与客户端相同的 core + 自动识别规则，扫描 Markdown 里的 `dsh-block` 围栏和无语言标签（或 `text` / `txt` / `plain`）且以 `type:` 开头的普通围栏，按行号报出会被回退的原因（含第 13 块起的 `too-many-blocks`），`--json` 可机读、`-` 读标准输入，退出码 1 表示有围栏会回退，用于发前自检或 CI；也能看穿文档里的四反引号外层包裹。仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
 - 2026-12-23 较难版三组对照实验（20 任务 × 3 组，无指南 / 只用指南 / 指南 + 发前校验）：正常任务的围栏合法率分别为 14.7% / 97.1% / 100%；校验 CLI 额外修复了「每回合第 13 块」的检查。详见 [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md)。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。
 - 2026-12-23 晚用真实桌面窗口刷新（Ctrl+R）后实拍确认：图表表头右侧的「查看数据」与「⋯」工具栏在旧消息与新消息里都正确显示（[docs/preview-chart.png](docs/preview-chart.png)）；`progress` / `facts` / `matrix` 在真实聊天里按预期渲染（[docs/preview-blocks.png](docs/preview-blocks.png)）。

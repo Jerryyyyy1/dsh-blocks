@@ -36,6 +36,7 @@ DSH 的「变更请求与工作树」套件（`@deepseek-ai/dsh-experimental-for
 5. **让助手做审查**：把 PR 号或改动范围交给会话，要求按「正确性 / 边界数据 / 可访问性 / 安全 / 文档一致性」逐项审，并把结论写成 dsh-blocks 的对照、清单或提示块。我们已经在 `experiments/2026-12-23-hard-skill-validator/` 里验证过助手写这类结构化内容的能力。
 6. **看状态、改评审意见、合并**：用 `gh pr checks <号>`、`gh pr view <号>`、`gh pr review`、`gh pr merge`，或在会话里让助手执行并解释结果。合并后 `worktree` 服务在归档会话时会回收干净的工作树。
 7. **发版**：`git tag v0.x.y && git push origin v0.x.y`，用 `gh release create` 写发布说明，GitHub Actions 自动跑 CI。
+8. **提交后终验**：`node scripts/sync-check.mjs --wait`。它用 `gh api` 比对本地 `HEAD` 与远端分支哈希，再查该提交的 GitHub Actions 最新一次运行状态（`--wait` 最多等 3 分钟 CI 完成）；`--json` 输出机读结果。本地与远端不一致或 CI 未成功时退出码为 1，不必再手工翻哈希和检查页。
 
 ## 4. 维护清单（按收益排）
 

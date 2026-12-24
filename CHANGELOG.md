@@ -2,6 +2,21 @@
 
 All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 
+## Unreleased — 2026-12-24
+
+### Fixed
+
+- `scripts/validate.mjs` now mirrors the client's L2 auto-detection instead of only explicit `dsh-block` fences: plain (or `text` / `txt` / `plain`) fences whose first line is `type: <known type>` go through the same `shouldAutoDetect` / `unwrapAutoFence` / `parseBlock` path, while code, config, diagram and math fences stay skipped. It also understands CRLF input and four-backtick documentation wrappers around sample fences, and shares the per-reply 12-block cap across both kinds.
+- `src/auto.js` no longer excludes `text` / `txt` / `plain` language tags from auto-detection, matching how plain-text code fences are commonly emitted for block payloads.
+
+### Added
+
+- `scripts/sync-check.mjs` — post-push check comparing local `HEAD` with the remote branch via `gh api` and reporting the GitHub Actions status for that commit (`--wait` up to 3 minutes, `--json` for machines). Documented in `docs/OPENSOURCE-WORKFLOW.md`.
+
+### Tests
+
+- `test/core.test.mjs` **21/21** (+ `shouldAutoDetect` and `unwrapAutoFence`), `test/validate.test.mjs` **10/10** (+ auto-detected fences, mixed explicit/plain per-reply cap, nested documentation wrapper), `test/ui-check.mjs` **26/26**, `pnpm run build` → `client.js` 104115 bytes (101.7 KiB), `pnpm run check` green; all 12 example fences in README / guide / spec validate cleanly.
+
 ## 0.4.2 — 2026-12-24
 
 ### Added
