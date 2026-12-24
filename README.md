@@ -63,8 +63,8 @@ title: 本周发布全部完成
 
 安装后：
 
-- 在客户端 `conversation.chat.markdown.fence` 槽里出现 `dsh-blocks/fence`（key `dsh-block`）。
-- Host 半边把 [guides/SKILL.md](guides/SKILL.md) 注册成运行时技能 `dsh-blocks`。模型能看到它，也可以在会话里显式要求使用它；没有这个技能时，模型不一定会主动写这种围栏。
+- 在客户端 `conversation.chat.markdown.fence` 槽里出现 `dsh-blocks/fence`（key `dsh-block`）与 `dsh-blocks/auto`（无 key 的通配 HOC 层，`order: 100`）。
+- Host 半边把 [guides/SKILL.md](guides/SKILL.md) 注册成运行时技能 `dsh-blocks`，并在 system prompt 里放一段常驻的短触发说明。模型无需显式调用技能就知道该写哪种围栏；即使模型忘了写 `dsh-block` 语言标签、直接输出以 `type: <已知类型>` 开头的纯围栏，通配层也会在渲染时机械识别并升级成图块。
 
 **热更新开发时**：修改 `src/` → `pnpm run build` → 让 profile 重组一次（例如 `plugin_manager` 对 `include:dsh-blocks` 做 `set_plugin(enabled: true)`）。如果改的是 `guides/SKILL.md`，Host 半边在重新 apply 时才会重新读文件；若只是重组没生效，可 disable → enable 一次。
 
@@ -73,6 +73,7 @@ title: 本周发布全部完成
 ## 行为与边界
 
 - **流式期间**：显示宿主原始代码块（不解析半截 YAML），该助手步骤 settle 后一次性换成图块。
+- **自动识别（v0.4.2）**：通配 HOC 层只升级「以 `type: <十种已知类型>` 开头且通过严格解析」的普通围栏；代码/配置/图表/数学语言（含 `js`、`yaml`、`json`、`math`、`mermaid` 等）、信息串、> 16 KB、流式中的围栏一律原样透传。误套的 ```` ```yaml … ``` ```` 外壳会先剥离；机械纠错还会修掉非正文类型多余的 `---` 和 `callout` 的 `body:` 别名。命中不了时返回宿主原渲染，不报错、不改内容。
 - **解析/校验**：头部是自写的 YAML 子集（`key: value`、缩进列表、流式映射/列表、单双引号）。支持整行注释，不支持行尾注释、锚点、标签与多文档。字段写错会被当 `unknown-field` 拒绝，而不是静默忽略。
 - **上限**：单块 ≤ 8192 字节；一个助手回合最多渲染 12 块（按宿主 `data-chat-turn` 分组，找不到时退回 `data-chat-flow-key`）。超出部分回退原文并给原因。
 - **国际化**：可见文案走 Client locale 服务的 `dsh-blocks` 命名空间，注册了 `zh` / `en`；块内数据不翻译。涨跌另有视觉隐藏的“上升/下降”文本。
@@ -80,7 +81,7 @@ title: 本周发布全部完成
 - **图表**：只渲染一张按实测容器宽度定 `viewBox` 的 SVG；`highlight` 找不到时不高亮；横轴/数值标签按可用宽度自动抽稀、截断并带 `<title>` 全文；极小正值柱保底 2px。
 - **查看数据**：图表表头右侧一枚细边按钮（12px），`aria-expanded` / `role="region"`，展开为图表下方的精确数值表；只对图表出现。v0.4.1 起从图表底部移到表头，和标题/单位同一行，窄栏自动折行。
 - **导出（v0.3）**：同一处工具栏的「⋯」菜单里是「导出 SVG」「导出 PNG」。菜单按钮带 `aria-haspopup="menu"` / `aria-expanded`；打开后焦点到首项，`↑`/`↓`/`Home`/`End` 移动，`Esc` 关闭并归还焦点，菜单外点击或 `Tab` 离开关闭。导出时把当前 SVG 克隆出来，把每个元素在宿主下的**计算后**的填充/描边/字号/字体/文字锚点内联，垫一块当前对话表面色的背景矩形；PNG 用 `Image` + 2× `<canvas>` 栅格化。文件名 `dsh-blocks-<标题>.svg|png`。
-- **约 95 KB 的 `client.js`**（含样式与三种新块），运行期零第三方库。无全局状态；每个块在挂载时解析一次并在 `code`/`streaming` 变化时重算。
+- **约 102 KB 的 `client.js`**（含样式、十种块与自动识别层），运行期零第三方库。无全局状态；每个块在挂载时解析一次并在 `code`/`streaming` 变化时重算。
 
 ### 已知限制
 
@@ -96,8 +97,8 @@ title: 本周发布全部完成
 
 本仓库能自动跑的部分：
 
-- `node --test test/core.test.mjs`：**18 项**全过。覆盖十个类型样本、YAML 子集、取值范围、未知字段、回退原因码、表格转义/对齐、坐标轴边界（含次正规数与 `Number.MAX_VALUE`）、`source`、字典键对账。
-- `node test/ui-check.mjs`：**25 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
+- `node --test test/core.test.mjs`：**19 项**全过。覆盖十个类型样本、YAML 子集、取值范围、未知字段、回退原因码、表格转义/对齐、坐标轴边界（含次正规数与 `Number.MAX_VALUE`）、`source`、字典键对账、机械纠错 `repairBlockSource`。
+- `node test/ui-check.mjs`：**26 项**全过。用真实 React 19 + jsdom 挂载 `client.js`：十种块、流式、回退、12 块上限与按回合共享预算、表格溢出提示、各块边界数据、测量宽度下的 `viewBox` 与 560px 断点、数据开关、「⋯」菜单键盘/外部点击、SVG 自包含与 XML 良构、导出文件名/状态、通配自动识别层（普通围栏升级 / 代码与数学透传 / streaming 透传 / 误套 yaml 外壳 / 非法块回退）与两个槽注册选项。**这是组件级挂载检查，不是真实 DSH 页面。** jsdom 里用替身拦截了 `URL.createObjectURL`、`Image`、`canvas.toBlob`、`<a>.click()`。
 - `node --test test/validate.test.mjs`：**5 项**全过。`scripts/validate.mjs` 用与客户端相同的 core 扫描 Markdown 里的 `dsh-block` 围栏，按行号报出会被回退的原因（含第 13 块起的 `too-many-blocks`），`--json` 可机读、`-` 读标准输入，退出码 1 表示有围栏会回退，用于发前自检或 CI；仓库内 README / SKILL / 规格中的 12 个示例围栏已用它校验通过。
 - 2026-12-23 较难版三组对照实验（20 任务 × 3 组，无指南 / 只用指南 / 指南 + 发前校验）：正常任务的围栏合法率分别为 14.7% / 97.1% / 100%；校验 CLI 额外修复了「每回合第 13 块」的检查。详见 [experiments/2026-12-23-hard-skill-validator/results.md](experiments/2026-12-23-hard-skill-validator/results.md)。
 - 在本机已装入 DSH 0.3.0-rc.3 的 `desktop` profile 并实测：`dsh-blocks/fence` 在 `conversation.chat.markdown.fence` 中 active；`dsh-blocks` 技能可被加载且内容为新版；日志无 `dsh-blocks` 报错；用户确认 v0.1 在真实聊天里“观感还行”。

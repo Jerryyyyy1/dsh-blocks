@@ -1,4 +1,5 @@
-/* dsh-blocks client entry: register dictionaries and the dsh-block fence layer. */
+/* dsh-blocks client entry: register dictionaries, the dsh-block fence layer,
+ * and an optional wildcard HOC layer that upgrades structured plain fences. */
 export function createPlugin(React) {
   const dictionaries = { zh: ZH, en: EN };
 
@@ -12,7 +13,7 @@ export function createPlugin(React) {
         const view = createView(React, t);
         ctx.effect(() => {
           if (!ctx.slots || typeof ctx.slots.inject !== 'function' || typeof ctx.slots.register !== 'function') return undefined;
-          return ctx.slots.inject('conversation.chat.markdown.fence', () => {
+          const disposeKeyed = ctx.slots.inject('conversation.chat.markdown.fence', () => {
             if (!ctx.slots || typeof ctx.slots.register !== 'function') return () => {};
             return ctx.slots.register({
               name: 'conversation.chat.markdown.fence',
@@ -21,6 +22,16 @@ export function createPlugin(React) {
               locale: 'dsh-blocks',
             }, view.BlockFence);
           });
+          const disposeWildcard = ctx.slots.inject('conversation.chat.markdown.fence', () => {
+            if (!ctx.slots || typeof ctx.slots.register !== 'function') return () => {};
+            return ctx.slots.register({
+              name: 'conversation.chat.markdown.fence',
+              id: 'dsh-blocks/auto',
+              locale: 'dsh-blocks',
+              order: 100,
+            }, view.AutoFenceLayer);
+          });
+          return () => { try { disposeWildcard(); } catch (ignored) {} try { disposeKeyed(); } catch (ignored) {} };
         }, 'dsh-blocks: fence layer');
       } catch (error) {
         try { console.error('dsh-blocks: apply failed', error); } catch (ignored) { /* noop */ }

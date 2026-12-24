@@ -524,6 +524,45 @@ const BUILDERS = {
 
 const BODY_TYPES = new Set(['callout', 'table']);
 
+/* Mechanical repairs for common model slips, applied before strict parsing.
+ * Never converts Markdown or invents content; only fixes unambiguous syntax. */
+export function repairBlockSource(source) {
+  if (typeof source !== 'string') return source;
+  let text = source.replace(/\r\n?/g, '\n');
+  if (!/^\s*type:\s*/.test(text)) return source;
+
+  // 1) Strip a stray `---` from non-body types when it is trailing or followed
+  // only by YAML continuation lines (no prose body).
+  const lines = text.split('\n');
+  const typeIdx = lines.findIndex(line => /^\s*type:\s*/.test(line));
+  const typeMatch = lines[typeIdx].match(/^\s*type:\s*["']?([a-zA-Z]+)["']?\s*(?:#.*)?$/);
+  const sepIdx = lines.findIndex((line, i) => i > typeIdx && line.trim() === '---');
+  const trailing = sepIdx >= 0 ? lines.slice(sepIdx + 1) : [];
+  // A prose body on a non-body type is an explicit syntax error; keep it so
+  // strict parsing reports body-not-allowed (covered by reason-code tests).
+  const hasProse = trailing.some(line => line.trim() && !/^\s*(?:-\s*)?[a-zA-Z_][\w.-]*:/.test(line));
+  if (typeMatch && !BODY_TYPES.has(typeMatch[1]) && sepIdx >= 0 && !hasProse) {
+    lines.splice(sepIdx, 1);
+    text = lines.join('\n');
+  }
+
+  // 2) Normalize a common field alias: `body:` as the callout body text.
+  const lines2 = text.split('\n');
+  const firstSep = lines2.findIndex(line => line.trim() === '---');
+  const metaLines = firstSep < 0 ? lines2 : lines2.slice(0, firstSep);
+  const bodyIdx = metaLines.findIndex(line => /^\s*body:\s*/.test(line));
+  if (bodyIdx >= 0 && lines2.some(line => /^\s*type:\s*["']?callout["']?\s*$/.test(line))) {
+    const value = metaLines[bodyIdx].replace(/^\s*body:\s*/, '').trim().replace(/^["']|["']$/g, '');
+    const cleanMeta = lines2.slice(0, firstSep < 0 ? lines2.length : firstSep)
+      .filter((line, i) => i !== bodyIdx);
+    const bodyLines = firstSep < 0 ? [] : lines2.slice(firstSep + 1).filter(line => line.trim());
+    if (value) bodyLines.unshift(value);
+    text = [...cleanMeta, '---', ...bodyLines].join('\n');
+  }
+
+  return text;
+}
+
 function splitSource(source) {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const idx = lines.findIndex(line => line.trim() === '---');
@@ -536,9 +575,10 @@ function splitSource(source) {
 
 export function parseBlock(source) {
   try {
-    if (typeof source !== 'string' || !source.trim()) fail('not-text');
-    if (utf8Length(source) > LIMITS.maxSourceBytes) fail('too-large', { max: LIMITS.maxSourceBytes });
-    const { metaText, body } = splitSource(source);
+    const repaired = repairBlockSource(source);
+    if (typeof repaired !== 'string' || !repaired.trim()) fail('not-text');
+    if (utf8Length(repaired) > LIMITS.maxSourceBytes) fail('too-large', { max: LIMITS.maxSourceBytes });
+    const { metaText, body } = splitSource(repaired);
     const meta = parseYaml(metaText);
     if (!('type' in meta) || meta.type === null || meta.type === undefined || !nonEmptyString(meta.type)) {
       fail('missing-field', { field: 'type' });

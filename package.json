@@ -1,6 +1,6 @@
 {
   "name": "dsh-blocks",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Structured, theme-aware blocks inside DeepSeek Harness chat replies: callouts, metrics, charts, comparisons, timelines, steps, progress, facts, matrices, and captioned tables.",
   "license": "MIT",
   "author": "Jerryyyyy1",

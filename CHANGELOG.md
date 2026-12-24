@@ -2,6 +2,24 @@
 
 All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 
+## 0.4.2 — 2026-12-24
+
+### Added
+
+- **Native-level auto invocation (L1 + L2 + L3)**. The goal is that models use structured blocks as naturally as built-in Markdown, without remembering to load a skill or type a language tag:
+  - **L1 (always-on system prompt trigger)**: `index.js` registers `ui:dsh-blocks-trigger` in `conversation.systemPrompt.fragments`, a compact always-active section with the ten types, the fence syntax, and a 3-line "when to use" table. Verified by toggling the plugin off/on via `plugin_manager.set_plugin(target: "include:dsh-blocks")` and confirming the fragment disappears and returns in the assembled system prompt.
+  - **L2 (keyless wildcard render layer)**: `src/auto.js` + `src/view.js:AutoFenceLayer` register a second `conversation.chat.markdown.fence` option `dsh-blocks/auto` (no `key`, `order: 100`) that wraps the host's renderer as a higher-order component. Plain fences starting with `type: <one of the ten known types>` are mechanically upgraded to blocks at render time, even when the model forgot the `dsh-block` language tag; code/config/diagram/math languages, info strings, payloads over 16 KB, and streaming fences pass through untouched. An accidental nested ```` ```yaml … ``` ```` wrapper is stripped once before parsing; non-matches return the host's own `children` unchanged.
+  - **L3 (mechanical repair)**: `src/core.js:repairBlockSource` (called inside `parseBlock`) strips stray `---` separators on non-body types, normalizes `body:` aliases on `callout`, and unwraps nested fences, so common model slips render instead of falling back.
+- `guides/SKILL.md` rewritten around the 3-line decision table (callout / metrics / chart / compare / timeline / steps / progress / facts / matrix / table), with a compact field cheat sheet, examples, and a fallback checklist.
+
+### Fixed
+
+- `AutoFenceLayer` no longer double-repairs plain fences (parse once through `parseBlock`, pass the unwrapped source to `BlockFence`) while still unwrapping an accidental nested `yaml` fence.
+
+### Tests
+
+- `test/core.test.mjs` **19/19** (+ `repairBlockSource`), `test/ui-check.mjs` **26/26** (+ auto layer upgrade/passthrough/repair and both registration options), `scripts/validate.mjs` **5/5**, `pnpm run build` → `client.js` 104024 bytes (101.6 KiB), `pnpm run check` green.
+
 ## 0.4.1 — 2026-12-23
 
 ### Fixed

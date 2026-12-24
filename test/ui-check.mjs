@@ -65,6 +65,7 @@ const plugin = loaded.factory(name => { if (name === 'react') return React; thro
 assert.ok(Array.isArray(plugin.inject) && plugin.inject.includes('slots'));
 
 const dicts = {};
+const registered = [];
 let capturedComponent = null;
 let capturedOptions = null;
 const ctx = {
@@ -83,12 +84,20 @@ const ctx = {
   },
   slots: {
     inject(name, cb) { assert.equal(name, 'conversation.chat.markdown.fence'); return cb(); },
-    register(options, component) { capturedOptions = options; capturedComponent = component; return () => {}; },
+    register(options, component) {
+      registered.push({ options, component });
+      if (options.key === 'dsh-block') { capturedOptions = options; capturedComponent = component; }
+      return () => {};
+    },
   },
 };
 plugin.apply(ctx);
 assert.deepEqual(capturedOptions, { name: 'conversation.chat.markdown.fence', key: 'dsh-block', id: 'dsh-blocks/fence', locale: 'dsh-blocks' });
 assert.equal(typeof capturedComponent, 'function');
+assert.deepEqual(registered[1] && registered[1].options,
+  { name: 'conversation.chat.markdown.fence', id: 'dsh-blocks/auto', locale: 'dsh-blocks', order: 100 });
+const AutoFenceLayer = registered[1] && registered[1].component;
+assert.equal(typeof AutoFenceLayer, 'function');
 assert.ok(dicts['dsh-blocks'] && dicts['dsh-blocks'].zh && dicts['dsh-blocks'].en);
 
 const samples = {
@@ -544,4 +553,73 @@ for (const [name, code] of Object.entries(samples)) {
   console.log('ok chart export');
 }
 
+function autoLayer(owner, children) {
+  return React.createElement(AutoFenceLayer, { owner, children });
+}
+
+async function testAutoLayer() {
+  clearErrors();
+  const hostChild = React.createElement('pre', { 'data-host-child': '1' },
+    React.createElement('code', null, 'plain host output'));
+  const plain = makeHost('auto-plain');
+  const rootPlain = await mount(plain, autoLayer({ lang: '', code: 'just some prose', streaming: false }, hostChild));
+  assert.equal(plain.querySelectorAll('.dshb').length, 0, 'ordinary prose stays untouched');
+  assert.equal(plain.querySelectorAll('[data-host-child]').length, 1, 'host child is kept');
+  assertNoErrors('auto plain');
+  await act(async () => { rootPlain.unmount(); });
+  plain.remove();
+
+  const code = makeHost('auto-code');
+  const rootCode = await mount(code, autoLayer({ lang: 'js', code: 'type: metrics\nitems: []\n', streaming: false }, hostChild));
+  assert.equal(code.querySelectorAll('.dshb').length, 0, 'code fences are never intercepted');
+  assert.equal(code.querySelectorAll('[data-host-child]').length, 1);
+  assertNoErrors('auto code');
+  await act(async () => { rootCode.unmount(); });
+  code.remove();
+
+  const math = makeHost('auto-math');
+  const rootMath = await mount(math, autoLayer({ lang: 'math', code: samples.metrics, streaming: false }, hostChild));
+  assert.equal(math.querySelectorAll('.dshb').length, 0, 'math fences pass through');
+  assert.equal(math.querySelectorAll('[data-host-child]').length, 1);
+  assertNoErrors('auto math');
+  await act(async () => { rootMath.unmount(); });
+  math.remove();
+
+  const stream = makeHost('auto-stream');
+  const rootStream = await mount(stream, autoLayer({ lang: '', code: samples.metrics, streaming: true }, hostChild));
+  assert.equal(stream.querySelectorAll('.dshb').length, 0, 'streaming fences stay raw');
+  assertNoErrors('auto stream');
+  await act(async () => { rootStream.unmount(); });
+  stream.remove();
+
+  const upgraded = makeHost('auto-upgrade');
+  const rootUpgraded = await mount(upgraded, autoLayer({ lang: '', code: samples.metrics, streaming: false }, hostChild));
+  assert.equal(upgraded.querySelectorAll('.dshb').length, 1, 'structurally valid plain fence upgrades');
+  assert.equal(upgraded.querySelector('.dshb').getAttribute('data-dshb'), 'metrics');
+  assert.equal(upgraded.querySelectorAll('.dshb-fallback-note').length, 0);
+  assertNoErrors('auto upgrade');
+  await act(async () => { rootUpgraded.unmount(); });
+  upgraded.remove();
+
+  const wrapped = makeHost('auto-wrapped');
+  const wrappedCode = '```yaml\n' + samples.callout + '\n```';
+  const rootWrapped = await mount(wrapped, autoLayer({ lang: '', code: wrappedCode, streaming: false }, hostChild));
+  assert.equal(wrapped.querySelectorAll('.dshb').length, 1, 'accidentally nested yaml fence unwraps');
+  assert.equal(wrapped.querySelector('.dshb').getAttribute('data-dshb'), 'callout');
+  assertNoErrors('auto wrapped');
+  await act(async () => { rootWrapped.unmount(); });
+  wrapped.remove();
+
+  const invalid = makeHost('auto-invalid');
+  const rootInvalid = await mount(invalid,
+    autoLayer({ lang: '', code: 'type: metrics\nitems:\n  - label: only-one\n    value: 1\n', streaming: false }, hostChild));
+  assert.equal(invalid.querySelectorAll('.dshb').length, 0, 'invalid block falls back to host rendering');
+  assert.equal(invalid.querySelectorAll('[data-host-child]').length, 1);
+  assertNoErrors('auto invalid');
+  await act(async () => { rootInvalid.unmount(); });
+  invalid.remove();
+  console.log('ok auto layer');
+}
+
+await testAutoLayer();
 console.log('UI CHECK PASSED');

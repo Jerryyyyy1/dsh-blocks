@@ -532,6 +532,45 @@ const BUILDERS = {
 
 const BODY_TYPES = new Set(['callout', 'table']);
 
+/* Mechanical repairs for common model slips, applied before strict parsing.
+ * Never converts Markdown or invents content; only fixes unambiguous syntax. */
+function repairBlockSource(source) {
+  if (typeof source !== 'string') return source;
+  let text = source.replace(/\r\n?/g, '\n');
+  if (!/^\s*type:\s*/.test(text)) return source;
+
+  // 1) Strip a stray `---` from non-body types when it is trailing or followed
+  // only by YAML continuation lines (no prose body).
+  const lines = text.split('\n');
+  const typeIdx = lines.findIndex(line => /^\s*type:\s*/.test(line));
+  const typeMatch = lines[typeIdx].match(/^\s*type:\s*["']?([a-zA-Z]+)["']?\s*(?:#.*)?$/);
+  const sepIdx = lines.findIndex((line, i) => i > typeIdx && line.trim() === '---');
+  const trailing = sepIdx >= 0 ? lines.slice(sepIdx + 1) : [];
+  // A prose body on a non-body type is an explicit syntax error; keep it so
+  // strict parsing reports body-not-allowed (covered by reason-code tests).
+  const hasProse = trailing.some(line => line.trim() && !/^\s*(?:-\s*)?[a-zA-Z_][\w.-]*:/.test(line));
+  if (typeMatch && !BODY_TYPES.has(typeMatch[1]) && sepIdx >= 0 && !hasProse) {
+    lines.splice(sepIdx, 1);
+    text = lines.join('\n');
+  }
+
+  // 2) Normalize a common field alias: `body:` as the callout body text.
+  const lines2 = text.split('\n');
+  const firstSep = lines2.findIndex(line => line.trim() === '---');
+  const metaLines = firstSep < 0 ? lines2 : lines2.slice(0, firstSep);
+  const bodyIdx = metaLines.findIndex(line => /^\s*body:\s*/.test(line));
+  if (bodyIdx >= 0 && lines2.some(line => /^\s*type:\s*["']?callout["']?\s*$/.test(line))) {
+    const value = metaLines[bodyIdx].replace(/^\s*body:\s*/, '').trim().replace(/^["']|["']$/g, '');
+    const cleanMeta = lines2.slice(0, firstSep < 0 ? lines2.length : firstSep)
+      .filter((line, i) => i !== bodyIdx);
+    const bodyLines = firstSep < 0 ? [] : lines2.slice(firstSep + 1).filter(line => line.trim());
+    if (value) bodyLines.unshift(value);
+    text = [...cleanMeta, '---', ...bodyLines].join('\n');
+  }
+
+  return text;
+}
+
 function splitSource(source) {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const idx = lines.findIndex(line => line.trim() === '---');
@@ -544,9 +583,10 @@ function splitSource(source) {
 
 function parseBlock(source) {
   try {
-    if (typeof source !== 'string' || !source.trim()) fail('not-text');
-    if (utf8Length(source) > LIMITS.maxSourceBytes) fail('too-large', { max: LIMITS.maxSourceBytes });
-    const { metaText, body } = splitSource(source);
+    const repaired = repairBlockSource(source);
+    if (typeof repaired !== 'string' || !repaired.trim()) fail('not-text');
+    if (utf8Length(repaired) > LIMITS.maxSourceBytes) fail('too-large', { max: LIMITS.maxSourceBytes });
+    const { metaText, body } = splitSource(repaired);
     const meta = parseYaml(metaText);
     if (!('type' in meta) || meta.type === null || meta.type === undefined || !nonEmptyString(meta.type)) {
       fail('missing-field', { field: 'type' });
@@ -666,6 +706,75 @@ function axisFor(maxValue, intervals) {
   const ticks = [];
   for (let k = 0; k <= count; k++) ticks.push(k * step);
   return { yMax, step, ticks };
+}
+
+/* ── auto.js ── */
+/* dsh-blocks auto layer: optional HOC upgrade of ordinary Markdown fences.
+ * No React and no DOM here so the same detection code runs in node tests and client.js. */
+
+const AUTO_FENCE_MAX_BYTES = 16384;
+
+const BLOCK_HEAD = /^[ \t]*type:[ \t]*["']?(callout|metrics|chart|compare|timeline|steps|progress|facts|matrix|table)["']?[ \t]*(?:#.*)?$/;
+
+const CODE_SIGNALS = [
+  // programming languages / shell / config
+  /^(?:js|javascript|jsx|ts|typescript|tsx|py|python|sh|bash|zsh|powershell|ps1|cmd|bat|shell|html|css|scss|less|json|jsonc|yaml|yml|toml|ini|xml|sql|go|rust|rs|java|kt|kotlin|swift|c|cpp|c\+\+|csharp|cs|php|rb|ruby|lua|r|scala|dart|elixir|hs|haskell|clj|clojure|dockerfile|docker|makefile|make|cmake|gradle|nginx|apache|diff|patch|gitignore|env|dotenv|graphql|gql|proto|solidity|vue|svelte|astro|markdown|md|text|txt|plain|plaintext|log|csv)$/i,
+  // fences with info string like "js title=..." or "python {1,3}"
+  /^(?:js|javascript|jsx|ts|typescript|tsx|py|python|sh|bash|html|css|json|yaml|yml|sql|go|rust|java|cpp|diff|patch)\b/i,
+  // data / diagram / math fences that are intentionally not dsh-blocks
+  /^(?:mermaid|plantuml|dot|graphviz|svg|math|latex|tex|katex|ascii|drawio|csv|tsv)$/i,
+];
+
+function isCodeLang(lang) {
+  const s = String(lang == null ? '' : lang).trim();
+  if (!s) return false;
+  return CODE_SIGNALS.some(re => re.test(s));
+}
+
+function isBlockLang(lang) {
+  const s = String(lang == null ? '' : lang).trim().toLowerCase();
+  return s === 'dsh-block' || s === 'dsh-blocks' || s === 'dshb' || s === 'dsh_blocks';
+}
+
+function utf8Length(text) {
+  if (typeof TextEncoder === 'function') return new TextEncoder().encode(text).length;
+  let bytes = 0;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+/** Decide whether a plain fence should be offered to the dsh-block parser.
+ *  Returns true only for dsh-block* fences or unlabeled/text blocks whose
+ *  very first non-empty line looks like `type: <known block type>`.
+ *  Other language fences and prose never change. */
+function shouldAutoDetect(code, lang, meta) {
+  const s = String(code == null ? '' : code);
+  const l = String(lang == null ? '' : lang).trim();
+  const m = String(meta == null ? '' : meta).trim();
+  if (isBlockLang(l)) return true;
+  if (m && /dsh-?blocks?/i.test(m)) return true;
+  if (isCodeLang(l)) return false;
+  if (l && l.length > 20) return false;
+  if (utf8Length(s) > AUTO_FENCE_MAX_BYTES) return false;
+  const body = unwrapAutoFence(s);
+  const first = body.replace(/^\r?\n/, '').split(/\r?\n/, 1)[0] || '';
+  return BLOCK_HEAD.test(first);
+}
+
+/** Strip fenced-code wrappers accidentally left inside a `type: ...` body.
+ *  Only applied to auto-detected blocks, where the model may emit a nested
+ *  ```yaml / ``` fence around the block payload. */
+function unwrapAutoFence(code) {
+  const lines = String(code == null ? '' : code).replace(/\r\n?/g, '\n').split('\n');
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  if (lines.length < 3) return code;
+  if (!/^[ \t]*```[ \t]*[\w-]*[ \t]*$/.test(lines[0])) return code;
+  if (lines[lines.length - 1].trim() !== '```') return code;
+  return lines.slice(1, -1).join('\n');
 }
 
 /* ── locales.js ── */
@@ -2236,11 +2345,30 @@ function createView(React, t) {
       body);
   }
 
-  return { BlockFence };
+  /* Optional HOC layer: upgrade an ordinary fence when its payload is a valid
+   * dsh-block. Exact-key layers (math/diff/patch) and known code languages are
+   * skipped; anything else passes the host's own rendering through untouched. */
+  function AutoFenceLayer(props) {
+    const owner = props.owner || props;
+    const children = props.children;
+    const lang = typeof owner.lang === 'string' ? owner.lang : '';
+    const code = typeof owner.code === 'string' ? owner.code : '';
+    const meta = typeof owner.meta === 'string' ? owner.meta : '';
+    const streaming = owner.streaming === true;
+
+    if (streaming || !shouldAutoDetect(code, lang, meta)) return children;
+    const unwrapped = isBlockLang(lang) ? code : unwrapAutoFence(code);
+    const parsed = parseBlock(unwrapped);
+    if (!parsed.ok) return children;
+    return h(BlockFence, { code: unwrapped, streaming: false, children });
+  }
+
+  return { BlockFence, AutoFenceLayer };
 }
 
 /* ── plugin.js ── */
-/* dsh-blocks client entry: register dictionaries and the dsh-block fence layer. */
+/* dsh-blocks client entry: register dictionaries, the dsh-block fence layer,
+ * and an optional wildcard HOC layer that upgrades structured plain fences. */
 function createPlugin(React) {
   const dictionaries = { zh: ZH, en: EN };
 
@@ -2254,7 +2382,7 @@ function createPlugin(React) {
         const view = createView(React, t);
         ctx.effect(() => {
           if (!ctx.slots || typeof ctx.slots.inject !== 'function' || typeof ctx.slots.register !== 'function') return undefined;
-          return ctx.slots.inject('conversation.chat.markdown.fence', () => {
+          const disposeKeyed = ctx.slots.inject('conversation.chat.markdown.fence', () => {
             if (!ctx.slots || typeof ctx.slots.register !== 'function') return () => {};
             return ctx.slots.register({
               name: 'conversation.chat.markdown.fence',
@@ -2263,6 +2391,16 @@ function createPlugin(React) {
               locale: 'dsh-blocks',
             }, view.BlockFence);
           });
+          const disposeWildcard = ctx.slots.inject('conversation.chat.markdown.fence', () => {
+            if (!ctx.slots || typeof ctx.slots.register !== 'function') return () => {};
+            return ctx.slots.register({
+              name: 'conversation.chat.markdown.fence',
+              id: 'dsh-blocks/auto',
+              locale: 'dsh-blocks',
+              order: 100,
+            }, view.AutoFenceLayer);
+          });
+          return () => { try { disposeWildcard(); } catch (ignored) {} try { disposeKeyed(); } catch (ignored) {} };
         }, 'dsh-blocks: fence layer');
       } catch (error) {
         try { console.error('dsh-blocks: apply failed', error); } catch (ignored) { /* noop */ }

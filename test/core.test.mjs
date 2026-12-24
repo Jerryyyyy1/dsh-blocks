@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   parseBlock, parseYaml, parseGFMTable, axisFor, formatNumber, utf8Length, LIMITS,
+  repairBlockSource,
 } from '../src/core.js';
 import { ZH, EN } from '../src/locales.js';
 
@@ -296,4 +297,26 @@ test('locales have identical key sets and cover every literal t() key in view.js
 test('the design samples stay inside limits and large inputs are cut by code-point-safe limits', () => {
   for (const source of Object.values(SAMPLES)) assert.ok(utf8Length(source) <= LIMITS.maxSourceBytes);
   assert.equal(LIMITS.maxBlocksPerReply, 12);
+});
+
+test('repairBlockSource fixes common model slips without touching valid blocks', () => {
+  for (const source of Object.values(SAMPLES)) {
+    assert.equal(repairBlockSource(source), source);
+    assert.equal(parseBlock(source).ok, true);
+  }
+
+  const straySep = 'type: facts\nitems:\n  - { label: 运行时, value: 0.4.0 }\n---\n';
+  const fixed = parseBlock(straySep);
+  assert.equal(fixed.ok, true, JSON.stringify(fixed));
+  assert.equal(fixed.block.items.length, 1);
+
+  const inlineSep = 'type: steps\ntitle: 上线流程 ---\nitems:\n  - { title: 评审 }\n  - { title: 上线 }';
+  const fixed2 = parseBlock(inlineSep);
+  assert.equal(fixed2.ok, true, JSON.stringify(fixed2));
+  assert.equal(fixed2.block.items.length, 2);
+
+  const calloutBody = 'type: callout\ntitle: 结论\nbody: 一切正常\n---';
+  const fixed3 = parseBlock(calloutBody);
+  assert.equal(fixed3.ok, true, JSON.stringify(fixed3));
+  assert.equal(fixed3.block.body, '一切正常');
 });

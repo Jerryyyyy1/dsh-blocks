@@ -11,7 +11,7 @@ function stripExports(source) {
   return source.replace(/^export\s+(?=(const|let|var|function|class|async\s+function)\b)/gm, '');
 }
 
-const parts = ['core.js', 'locales.js', 'styles.js', 'view.js', 'plugin.js'].map(name => {
+const parts = ['core.js', 'auto.js', 'locales.js', 'styles.js', 'view.js', 'plugin.js'].map(name => {
   const body = stripExports(read(name)).trim();
   if (/^\s*(import|export)\s/m.test(body)) throw new Error('src/' + name + ' still contains an import/export statement');
   return '/* ── ' + name + ' ── */\n' + body;

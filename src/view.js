@@ -814,5 +814,23 @@ export function createView(React, t) {
       body);
   }
 
-  return { BlockFence };
+  /* Optional HOC layer: upgrade an ordinary fence when its payload is a valid
+   * dsh-block. Exact-key layers (math/diff/patch) and known code languages are
+   * skipped; anything else passes the host's own rendering through untouched. */
+  function AutoFenceLayer(props) {
+    const owner = props.owner || props;
+    const children = props.children;
+    const lang = typeof owner.lang === 'string' ? owner.lang : '';
+    const code = typeof owner.code === 'string' ? owner.code : '';
+    const meta = typeof owner.meta === 'string' ? owner.meta : '';
+    const streaming = owner.streaming === true;
+
+    if (streaming || !shouldAutoDetect(code, lang, meta)) return children;
+    const unwrapped = isBlockLang(lang) ? code : unwrapAutoFence(code);
+    const parsed = parseBlock(unwrapped);
+    if (!parsed.ok) return children;
+    return h(BlockFence, { code: unwrapped, streaming: false, children });
+  }
+
+  return { BlockFence, AutoFenceLayer };
 }
