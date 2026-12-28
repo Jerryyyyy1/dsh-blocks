@@ -635,6 +635,44 @@ function repairFactShorthand(text) {
   return changed ? [...lines.slice(0, itemsIdx + 1), ...out, ...lines.slice(end)].join('\n') : text;
 }
 
+/** Normalise the terse `- k: ...` / `  v: ...` facts shorthand into label/value.
+ *  Only pairs whose key is unambiguously a key/value alias are rewritten; a real
+ *  schema typo (`vlaue`) or a mixed explicit-schema item still fails strictly. */
+function repairFactKV(text) {
+  const lines = text.split('\n');
+  const itemsIdx = lines.findIndex(line => /^\s*items\s*:/.test(line));
+  if (itemsIdx < 0) return text;
+  const baseIndent = lines[itemsIdx].search(/\S/);
+  let end = itemsIdx + 1;
+  while (end < lines.length) {
+    const line = lines[end];
+    if (!line.trim()) { end++; continue; }
+    if (line.search(/\S/) <= baseIndent) break;
+    end++;
+  }
+  const out = [];
+  let changed = false;
+  let i = itemsIdx + 1;
+  while (i < end) {
+    const line = lines[i];
+    const m = /^(\s*)-\s+k[ \t]*:[ \t]*(.*)$/.exec(line);
+    if (!m) { out.push(line); i++; continue; }
+    const keyIndent = m[1].length;
+    const vLine = lines[i + 1];
+    const vm = vLine && /^(\s*)v[ \t]*:[ \t]*(.*)$/.exec(vLine);
+    if (!vm || vm[1].length <= keyIndent) { out.push(line); i++; continue; }
+    // A third sibling field under this item means it is a mixed/explicit item; don't rewrite.
+    if (lines[i + 2] && lines[i + 2].trim() && lines[i + 2].search(/\S/) > keyIndent) {
+      out.push(line); i++; continue;
+    }
+    out.push(m[1] + '- label: ' + m[2].trim());
+    out.push(vm[1] + 'value: ' + vm[2].trim());
+    changed = true;
+    i += 2;
+  }
+  return changed ? [...lines.slice(0, itemsIdx + 1), ...out, ...lines.slice(end)].join('\n') : text;
+}
+
 /* Mechanical repairs for common model slips, applied before strict parsing.
  * Never converts Markdown or invents content; only fixes unambiguous syntax. */
 function repairBlockSource(source) {
@@ -681,6 +719,7 @@ function repairBlockSource(source) {
 
   // 3) Normalise `facts` shorthand keys (e.g. `- 分支: main`) to label/value items.
   if (/^\s*type:\s*["']?facts["']?\s*(?:#.*)?$/m.test(text)) {
+    text = repairFactKV(text);
     text = repairFactShorthand(text);
   }
 

@@ -178,3 +178,7 @@ dsh-blocks/
 ## 许可
 
 [MIT](LICENSE)
+
+## 下一轮建议
+
+两个插件现在都在左侧设置里提供 DIY 分区（**设置 → 图文块**、**设置 → 旅行规划**），设置保存在 `$DSH_HOME/plugin-settings/`，经同源 `/api/*/settings` 读写，更新插件不会覆盖。重载插件后建议在桌面 GUI 实机核对两页的显示与保存；`dsh-blocks` CI 已绿、投稿 PR 正在等评审，`dsh-travel-planner` 的一次性投稿已定时在 2026-12-29 02:00（北京时间）执行。

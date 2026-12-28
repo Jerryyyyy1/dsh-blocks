@@ -392,6 +392,21 @@ test('facts shorthand with Chinese keys renders without a type line (real fallba
   assert.equal(parseBlock('type: facts\nitems:\n  - { label: a, value: 5 }').ok, true);
 });
 
+test('facts terse k/v shorthand is repaired while real schema typos still fail', () => {
+  const source = lines([
+    'type: facts', 'title: 逐项核对结果', 'items:',
+    '  - k: 补丁与装配清单', '    v: 28 个补丁条目无重复',
+    '  - k: 运行时', '    v: 两个运行时目录都在',
+  ]);
+  const parsed = parseBlock(source);
+  assert.equal(parsed.ok, true, JSON.stringify(parsed));
+  assert.equal(parsed.block.type, 'facts');
+  assert.equal(parsed.block.items.length, 2);
+  assert.deepEqual(parsed.block.items[0], { label: '补丁与装配清单', value: '28 个补丁条目无重复' });
+  assert.equal(repairBlockSource(repairBlockSource(source)), repairBlockSource(source), 'idempotent');
+  assert.equal(parseBlock('type: metrics\nitems:\n  - label: a\n    value: 1\n    vlaue: typo\n  - label: b\n    value: 2').code, 'unknown-field');
+});
+
 test('shouldAutoDetect also upgrades typeless structured payloads but skips prose and code', () => {
   assert.equal(shouldAutoDetect('title: 结论\nitems:\n  - 分支: main\n  - 提交: abc'), true);
   assert.equal(shouldAutoDetect('items:\n  - label: 发布次数\n    value: 4\n  - label: 耗时\n    value: 18'), true);
