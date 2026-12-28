@@ -39,7 +39,8 @@
     "guides",
     "design",
     "docs",
-    "icon.svg"
+    "icon.svg",
+    "screenshots.json"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
