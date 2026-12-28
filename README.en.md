@@ -104,3 +104,7 @@ For maintaining this and other open-source projects with DSH, see [docs/OPENSOUR
 ## License
 
 [MIT](LICENSE)
+
+## Next-step suggestion
+
+This and the travel plugin now expose DIY settings under **Settings → Blocks** and **Settings → Travel Planning**, stored in `$DSH_HOME/plugin-settings/` through same-origin `/api/*/settings` endpoints and preserved across plugin updates. After reloading plugins, verify both settings pages in the desktop GUI once; the `dsh-blocks` CI is green, the submission PR is open for review, and the one-shot submission of `dsh-travel-planner` is scheduled for 2026-12-29 02:00 Asia/Shanghai.
