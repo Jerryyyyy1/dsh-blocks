@@ -777,7 +777,14 @@ export function createView(React, t) {
     const children = props.children;
     const rootRef = React.useRef(null);
     const [slot, setSlot] = React.useState(null);
+    const [settings, setSettings] = React.useState(() => blockSettings());
     const parsed = React.useMemo(() => (streaming ? null : parseBlock(code)), [code, streaming]);
+
+    React.useEffect(() => {
+      const onChange = (event) => setSettings(event?.detail ? { ...BLOCK_DEFAULT_SETTINGS, ...event.detail } : blockSettings());
+      window.addEventListener(BLOCK_SETTINGS_EVENT, onChange);
+      return () => window.removeEventListener(BLOCK_SETTINGS_EVENT, onChange);
+    }, []);
 
     useIsoLayoutEffect(() => {
       if (streaming) return undefined;
@@ -791,15 +798,19 @@ export function createView(React, t) {
     let state;
     let body;
     const fallbackFor = (info) => h(FallbackNote, { message: reasonText(info) }, children);
+    const maxBlocks = settings.maxBlocksPerReply;
     if (streaming) {
       state = 'streaming';
       body = children;
     } else if (!parsed || !parsed.ok) {
       state = 'fallback';
       body = fallbackFor(parsed || { code: 'parse-failed' });
-    } else if (slot !== null && slot >= LIMITS.maxBlocksPerReply) {
+    } else if (slot !== null && slot >= maxBlocks) {
       state = 'fallback';
-      body = fallbackFor({ code: 'too-many-blocks', params: { max: LIMITS.maxBlocksPerReply } });
+      body = fallbackFor({ code: 'too-many-blocks', params: { max: maxBlocks } });
+    } else if (!settings.enabledBlocks.includes(parsed.block.type)) {
+      state = 'fallback';
+      body = h(FallbackNote, { message: '该块类型已在「设置 → 图文块」中关闭。' }, children);
     } else {
       state = parsed.block.type;
       const resetKey = code;
@@ -809,7 +820,7 @@ export function createView(React, t) {
       }, h(BlockBody, { block: parsed.block }));
     }
 
-    return h('div', { className: 'dshb', ref: rootRef, 'data-dshb': state },
+    return h('div', { className: 'dshb', ref: rootRef, 'data-dshb': state, 'data-dshb-theme': settings.theme },
       h('style', { key: 'dshb-style' }, BLOCK_CSS),
       body);
   }
@@ -818,6 +829,7 @@ export function createView(React, t) {
    * dsh-block. Exact-key layers (math/diff/patch) and known code languages are
    * skipped; anything else passes the host's own rendering through untouched. */
   function AutoFenceLayer(props) {
+    if (!blockSettings().autoDetect) return props?.children ?? props;
     const owner = props.owner || props;
     const children = props.children;
     const lang = typeof owner.lang === 'string' ? owner.lang : '';

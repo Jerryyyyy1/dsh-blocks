@@ -2,6 +2,17 @@
 
 All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 
+## 0.5.0 — 2026-12-28
+
+### Added
+
+- **DIY settings page** at **Settings → 图文块** (`settings.section` + `settings.section.icon`): ten per-type switches, `theme` (`auto`/`light`/`dark`), `maxBlocksPerReply` (1–24), auto-detection toggle, and toggles for the system-prompt trigger and skill registration. Changes take effect immediately in the client except the last two host-side options (reload the plugin).
+- Settings persist in `$DSH_HOME/plugin-settings/dsh-blocks.json` via a same-origin `/api/dsh-blocks/settings` GET/POST route with cross-site rejection and strict validation; `scripts/validate.mjs` now reads the same per-reply cap.
+
+### Tests
+
+- `test/settings.test.mjs` (5 cases) and `test/ui-check.mjs` settings page/live-options checks added; `npm test` 40/40 node tests + 29/29 UI checks, `npm run check` green.
+
 ## Unreleased — 2026-12-28
 
 ### Fixed

@@ -48,6 +48,20 @@ After install, the client registers `dsh-blocks/fence` (key `dsh-block`) and `ds
 
 > There is no registry package yet; install from the local directory. If you later publish to npm, choose a non-conflicting package name.
 
+## DIY settings (v0.5.0)
+
+Open **Settings → Visual blocks** (`图文块`) in the left sidebar:
+
+| Setting | What it does | Applies |
+| --- | --- | --- |
+| Ten block-type switches | A disabled type falls back to its raw fence with a hint; the system-prompt trigger lists only enabled types | Immediately |
+| `theme` | `auto` (follow the host), `light`, or `dark` | Immediately |
+| Max blocks per reply | 1–24, default 12; `scripts/validate.mjs` reads the same setting | Immediately |
+| Auto-detect untagged fences | Turn off to stop upgrading plain `type:` fences without a language tag | Immediately |
+| Inject trigger / register generation skill | For users who want full manual control of the prompt | On plugin reload |
+
+Settings live in `$DSH_HOME/plugin-settings/dsh-blocks.json` (or `~/.dsh/plugin-settings/dsh-blocks.json`), read and written through a same-origin `/api/dsh-blocks/settings` route that rejects cross-site requests. They sit outside the plugin directory so updating the plugin never overwrites them; missing or corrupt files fall back to defaults.
+
 ## Behavior and limits
 
 - **Streaming**: the host's plain code block is shown while the step is running; once the step settles the fence is parsed and replaced in one go.

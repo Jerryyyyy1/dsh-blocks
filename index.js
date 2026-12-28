@@ -3,6 +3,7 @@
  * appear natively without the model having to remember to invoke a skill.
  * The rendering lives entirely in the client half (client.js). */
 import { readFileSync } from 'node:fs';
+import { readSettings, registerSettingsApi } from './src/settings-api.mjs';
 
 export const inject = ['skills', 'systemPrompt'];
 
@@ -16,6 +17,13 @@ const SKILL_WHEN = 'Use when a reply would be clearer with a small structured bl
 const TRIGGER_SECTION = `Structured reply blocks (dsh-blocks):
 When a chat reply is mainly a highlighted conclusion, 2–6 key numbers, a short trend, a two-option comparison, a short timeline or numbered procedure, progress toward a goal, a 2x2 matrix, key-value facts, or a captioned table, put the main payload in ONE \`\`\`dsh-block fenced block instead of a long Markdown wall.
 Syntax: first line \`type: <callout|metrics|chart|compare|timeline|steps|progress|facts|matrix|table>\` followed by that type's YAML fields, then close the fence. Only \`callout\` and \`table\` have a \`---\` separator before their body; all other types must NOT contain \`---\`. Keep to at most 12 blocks per reply and stay within each type's item/character limits. Load the \`dsh-blocks\` skill for exact fields before composing a complex block.`;
+
+function triggerText(settings) {
+  const types = settings.enabledBlocks.join('|');
+  return TRIGGER_SECTION
+    .replace('<callout|metrics|chart|compare|timeline|steps|progress|facts|matrix|table>', `<${types}>`)
+    .replace('at most 12 blocks', `at most ${settings.maxBlocksPerReply} blocks`);
+}
 
 function loadSkillContent() {
   // Read on every apply: the guide can change on disk while this module instance stays cached.
@@ -34,9 +42,11 @@ function loadSkillContent() {
 export function apply(ctx) {
   try {
     if (!ctx || typeof ctx.inject !== 'function') return;
+    registerSettingsApi(ctx);
+    const settings = readSettings();
     ctx.inject(['skills'], (scoped) => {
       const content = loadSkillContent();
-      if (!content || !scoped.skills || typeof scoped.skills.register !== 'function') return;
+      if (!settings.installSkill || !content || !scoped.skills || typeof scoped.skills.register !== 'function') return;
       scoped.effect(() => scoped.skills.register({
         name: 'dsh-blocks',
         description: SKILL_DESCRIPTION,
@@ -49,13 +59,13 @@ export function apply(ctx) {
     });
     ctx.inject(['systemPrompt'], (scoped) => {
       const systemPrompt = scoped.systemPrompt;
-      if (!systemPrompt || typeof systemPrompt.section !== 'function') return;
+      if (!settings.injectTrigger || !systemPrompt || typeof systemPrompt.section !== 'function') return;
       scoped.effect(() => systemPrompt.section({
         name: 'ui:dsh-blocks-trigger',
         order: typeof systemPrompt.getSectionOrder === 'function'
           ? systemPrompt.getSectionOrder('DELIVERABLE_FILE_REFERENCES') - 1
           : 8999,
-        text: TRIGGER_SECTION,
+        text: triggerText(settings),
         retirement: 'The instructions for ui:dsh-blocks-trigger no longer apply.',
       }), 'dsh-blocks: always-on structured reply trigger');
     });

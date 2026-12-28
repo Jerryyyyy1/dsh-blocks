@@ -11,6 +11,15 @@ export function createPlugin(React) {
         ctx.effect(() => ctx.locale.register('dsh-blocks', dictionaries), 'dsh-blocks: dictionaries');
         const t = ctx.locale.bind('dsh-blocks');
         const view = createView(React, t);
+        blockLoadSettings();
+        ctx.effect(() => {
+          const style = document.createElement('style');
+          style.setAttribute('data-plugin', 'dsh-blocks-settings');
+          style.textContent = BLOCK_SETTINGS_CSS;
+          document.head.appendChild(style);
+          return () => style.remove();
+        }, 'dsh-blocks: settings styles');
+        registerBlockSettingsSection(ctx, React);
         ctx.effect(() => {
           if (!ctx.slots || typeof ctx.slots.inject !== 'function' || typeof ctx.slots.register !== 'function') return undefined;
           const disposeKeyed = ctx.slots.inject('conversation.chat.markdown.fence', () => {

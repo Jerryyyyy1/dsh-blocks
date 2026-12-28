@@ -647,4 +647,48 @@ body[data-ds-dark-theme] .dshb .step[data-state='active'] .step-mark { color: va
 @media (prefers-reduced-motion: reduce) {
   .dshb *, .dshb *::before, .dshb *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
 }
+
+/* 设置页可选固定配色：auto 时完全跟随宿主，light/dark 显式覆盖本卡片内变量。 */
+:root .dshb[data-dshb-theme="light"], body .dshb[data-dshb-theme="light"] {
+  --dsw-alias-bg-base: #ffffff;
+  --dsw-alias-bg-layer-1: #f7f8fa;
+  --dsw-alias-label-primary: #1f2329;
+  --dsw-alias-label-secondary: #646a73;
+  --dsw-alias-label-tertiary: #8f959e;
+  --dsw-alias-label-on-color: #ffffff;
+  --dsw-alias-border-l1: #e5e6eb;
+  --dsw-alias-border-l2: #e5e6eb;
+  --dsw-alias-border-l3: #dee0e3;
+  --dsw-alias-border-l4: #c9cdd4;
+  --dsw-alias-interactive-bg-hover: #f2f3f5;
+  --dsw-alias-markdown-inline-code: #eef0f3;
+  --dsw-alias-state-business-primary: #3a6cd9;
+  --dsw-alias-link: #3a6cd9;
+  --dsw-alias-state-success-primary: #1e8e5a;
+  --dsw-alias-state-warn-primary: #b87618;
+  --dsw-alias-state-error-primary: #d14242;
+  --dsw-static-deepseek-200: #dce6fb;
+  --dsw-static-deepseek-400: #7aa0ef;
+}
+:root .dshb[data-dshb-theme="dark"], body .dshb[data-dshb-theme="dark"] {
+  --dsw-alias-bg-base: #1b1c1f;
+  --dsw-alias-bg-layer-1: #25262b;
+  --dsw-alias-label-primary: #e5e6eb;
+  --dsw-alias-label-secondary: #a9aeb8;
+  --dsw-alias-label-tertiary: #7d828c;
+  --dsw-alias-label-on-color: #16171a;
+  --dsw-alias-border-l1: #33343a;
+  --dsw-alias-border-l2: #3a3b42;
+  --dsw-alias-border-l3: #42434b;
+  --dsw-alias-border-l4: #4e5058;
+  --dsw-alias-interactive-bg-hover: #2e2f35;
+  --dsw-alias-markdown-inline-code: #2c2d33;
+  --dsw-alias-state-business-primary: #6b96f5;
+  --dsw-alias-link: #6b96f5;
+  --dsw-alias-state-success-primary: #3ec98a;
+  --dsw-alias-state-warn-primary: #e2a93b;
+  --dsw-alias-state-error-primary: #ef6b6b;
+  --dsw-static-deepseek-200: #2a3b66;
+  --dsw-static-deepseek-400: #5b82e8;
+}
 `;

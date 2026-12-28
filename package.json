@@ -1,6 +1,6 @@
 {
   "name": "dsh-blocks",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Structured, theme-aware blocks inside DeepSeek Harness chat replies: callouts, metrics, charts, comparisons, timelines, steps, progress, facts, matrices, and captioned tables.",
   "license": "MIT",
   "author": "Jerryyyyy1",
@@ -29,6 +29,7 @@
   "files": [
     "index.js",
     "client.js",
+    "src/settings-api.mjs",
     "cordis.patch.yml",
     "locale/*.json",
     "README.md",
@@ -44,9 +45,10 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/core.test.mjs test/validate.test.mjs && node test/ui-check.mjs",
+    "test": "node --test test/core.test.mjs test/validate.test.mjs test/settings.test.mjs && node test/ui-check.mjs",
     "test:core": "node --test test/core.test.mjs",
     "test:validate": "node --test test/validate.test.mjs",
+    "test:settings": "node --test test/settings.test.mjs",
     "test:ui": "node test/ui-check.mjs",
     "validate": "node scripts/validate.mjs",
     "check": "node --check client.js && node --check index.js"

@@ -83,7 +83,10 @@ const ctx = {
     },
   },
   slots: {
-    inject(name, cb) { assert.equal(name, 'conversation.chat.markdown.fence'); return cb(); },
+    inject(name, cb) {
+      assert.ok(['conversation.chat.markdown.fence', 'settings.section', 'settings.section.icon'].includes(name), 'unexpected slot: ' + name);
+      return cb();
+    },
     register(options, component) {
       registered.push({ options, component });
       if (options.key === 'dsh-block') { capturedOptions = options; capturedComponent = component; }
@@ -94,11 +97,22 @@ const ctx = {
 plugin.apply(ctx);
 assert.deepEqual(capturedOptions, { name: 'conversation.chat.markdown.fence', key: 'dsh-block', id: 'dsh-blocks/fence', locale: 'dsh-blocks' });
 assert.equal(typeof capturedComponent, 'function');
-assert.deepEqual(registered[1] && registered[1].options,
+const autoFence = registered.find(r => r.options.id === 'dsh-blocks/auto');
+assert.deepEqual(autoFence && autoFence.options,
   { name: 'conversation.chat.markdown.fence', id: 'dsh-blocks/auto', locale: 'dsh-blocks', order: 100 });
-const AutoFenceLayer = registered[1] && registered[1].component;
+const AutoFenceLayer = autoFence && autoFence.component;
 assert.equal(typeof AutoFenceLayer, 'function');
 assert.ok(dicts['dsh-blocks'] && dicts['dsh-blocks'].zh && dicts['dsh-blocks'].en);
+
+// Settings section + icon are registered with the same id and a short lazy label.
+const settingsSection = registered.find(r => r.options.name === 'settings.section');
+const settingsIcon = registered.find(r => r.options.name === 'settings.section.icon');
+assert.ok(settingsSection && settingsIcon);
+assert.equal(settingsSection.options.id, settingsIcon.options.id);
+assert.equal(typeof settingsSection.options.label, 'function');
+assert.equal(settingsSection.options.label(), '图文块');
+assert.equal(typeof settingsSection.component, 'function');
+assert.equal(typeof settingsIcon.component, 'function');
 
 const samples = {
   callout: ['type: callout', 'tone: success', 'title: 本周发布全部完成', '---', '4 次发布、0 次回滚，耗时最长的 `search-index` 也只用了 22 分钟。'].join('\n'),
@@ -641,4 +655,46 @@ async function testAutoLayer() {
 }
 
 await testAutoLayer();
+
+async function testSettings() {
+  const SettingsPage = settingsSection.component;
+  const host = makeHost('settings-page');
+  const rootSettings = await mount(host, React.createElement(SettingsPage));
+  assert.ok(host.textContent.includes('图文块'), 'settings page renders its title');
+  assert.ok(host.textContent.includes('启用的块类型'), 'settings page lists block types');
+  assert.ok(host.querySelectorAll('input[type="checkbox"]').length >= 12, 'ten block switches plus toggles');
+  assertNoErrors('settings page');
+  await act(async () => { rootSettings.unmount(); });
+  host.remove();
+
+  window.__DSH_BLOCKS_SETTINGS__ = {
+    enabledBlocks: ['metrics'], theme: 'dark', maxBlocksPerReply: 1, autoDetect: false,
+    injectTrigger: true, installSkill: true,
+  };
+  window.dispatchEvent(new window.CustomEvent('dsh-blocks:settings', { detail: window.__DSH_BLOCKS_SETTINGS__ }));
+  const off = makeHost('settings-off');
+  const rootOff = await mount(off, fence(samples.callout));
+  assert.equal(off.querySelector('.dshb').getAttribute('data-dshb-theme'), 'dark');
+  assert.equal(off.querySelector('.dshb').getAttribute('data-dshb'), 'fallback');
+  assert.ok(off.textContent.includes('已在'), 'disabled block shows a Chinese hint');
+  assertNoErrors('settings disabled block');
+  await act(async () => { rootOff.unmount(); });
+  off.remove();
+
+  const autoOff = makeHost('settings-auto-off');
+  const plainChild = React.createElement('div', { 'data-host-child': '1' }, 'plain');
+  const rootAutoOff = await mount(autoOff,
+    autoLayer({ lang: '', code: 'type: metrics\nitems:\n  - label: a\n    value: 1\n', streaming: false }, plainChild));
+  assert.equal(autoOff.querySelectorAll('.dshb').length, 0, 'autoDetect=false leaves plain fences alone');
+  assert.equal(autoOff.querySelectorAll('[data-host-child]').length, 1);
+  assertNoErrors('settings auto off');
+  await act(async () => { rootAutoOff.unmount(); });
+  autoOff.remove();
+
+  delete window.__DSH_BLOCKS_SETTINGS__;
+  window.dispatchEvent(new window.CustomEvent('dsh-blocks:settings', { detail: null }));
+  console.log('ok settings page and live options');
+}
+
+await testSettings();
 console.log('UI CHECK PASSED');

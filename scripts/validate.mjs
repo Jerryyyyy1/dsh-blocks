@@ -12,9 +12,13 @@
  * It validates syntax and limits only — it does not check whether numbers are true.
  */
 import { readFileSync } from 'node:fs';
-import { parseBlock, LIMITS } from '../src/core.js';
+import { parseBlock } from '../src/core.js';
 import { shouldAutoDetect, unwrapAutoFence } from '../src/auto.js';
 import { ZH } from '../src/locales.js';
+import { readSettings } from '../src/settings-api.mjs';
+
+// 与客户端一致：每条回复最多几个块来自「设置 → 图文块」，默认 12。
+const maxBlocksPerReply = readSettings().maxBlocksPerReply;
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -124,8 +128,8 @@ for (const name of inputs) {
     const blockType = parsed.ok ? parsed.block.type : undefined;
     if (parsed.ok) {
       validInReply += 1;
-      if (validInReply > LIMITS.maxBlocksPerReply) {
-        const message = reasonText({ code: 'too-many-blocks', params: { max: LIMITS.maxBlocksPerReply } });
+      if (validInReply > maxBlocksPerReply) {
+        const message = reasonText({ code: 'too-many-blocks', params: { max: maxBlocksPerReply } });
         return { file: name, line: fence.line, ok: false, code: 'too-many-blocks', message };
       }
       return { file: name, line: fence.line, ok: true, type: blockType };
