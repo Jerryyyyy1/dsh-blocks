@@ -2,6 +2,19 @@
 
 All notable changes to `dsh-blocks`. Dates are local (Asia/Shanghai).
 
+## Unreleased — 2026-12-28
+
+### Fixed
+
+- A `dsh-block` fence without the required `type:` line no longer falls back with `缺少必填字段 type`: `src/core.js:inferBlockType` recovers the type from unambiguous structure for all ten types before strict parsing, and `repairFactShorthand` normalises `- 键: 值` / `- { 键: 值 }` shorthand into `facts` items.
+- `parseYaml` now accepts Unicode field keys (e.g. `分支:`, `覆盖率:`). Previously such keys became plain strings, breaking Chinese `facts` payloads.
+- `src/auto.js:shouldAutoDetect` upgrades plain fences carrying an unambiguous typeless block payload, matching what `scripts/validate.mjs` checks. Code, diagram, math and ordinary prose fences still pass through untouched.
+- Edge cases found in follow-up debugging: quoted shorthand keys (`"分支": main`), a leading UTF-8 BOM, and CRLF payloads now parse cleanly; frontmatter and bare table dividers are no longer misdetected as blocks by `validate.mjs`; empty shorthand values still report `missing-field`, and oversized payloads skip repair work before failing `too-large`.
+
+### Tests
+
+- `test/core.test.mjs` **25/25**, `test/validate.test.mjs` **10/10**, `test/ui-check.mjs` **26/26**, `pnpm run check` green. The real fallback sample (a `title:` + 7 Chinese `items:` payload) now validates and renders as a `facts` block.
+
 ## Unreleased — 2026-12-24
 
 ### Fixed

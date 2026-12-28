@@ -618,6 +618,25 @@ async function testAutoLayer() {
   assertNoErrors('auto invalid');
   await act(async () => { rootInvalid.unmount(); });
   invalid.remove();
+
+  const untyped = makeHost('auto-untyped');
+  const untypedCode = 'title: 验收摘要\nitems:\n - 分支: feat/windows-x64-runtime\n - Typecheck: 0 错误';
+  const rootUntyped = await mount(untyped, autoLayer({ lang: '', code: untypedCode, streaming: false }, hostChild));
+  assert.equal(untyped.querySelectorAll('.dshb').length, 1, 'typeless facts payload upgrades');
+  assert.equal(untyped.querySelector('.dshb').getAttribute('data-dshb'), 'facts');
+  assert.equal(untyped.querySelectorAll('.fact').length, 2);
+  assert.equal(untyped.querySelectorAll('.dshb-fallback-note').length, 0);
+  assertNoErrors('auto untyped');
+  await act(async () => { rootUntyped.unmount(); });
+  untyped.remove();
+
+  const explicitUntyped = makeHost('explicit-untyped');
+  const rootExplicitUntyped = await mount(explicitUntyped, fence(untypedCode));
+  assert.equal(explicitUntyped.querySelector('.dshb').getAttribute('data-dshb'), 'facts', 'explicit fence without type recovers');
+  assert.equal(explicitUntyped.querySelectorAll('.fact').length, 2);
+  assertNoErrors('explicit untyped');
+  await act(async () => { rootExplicitUntyped.unmount(); });
+  explicitUntyped.remove();
   console.log('ok auto layer');
 }
 

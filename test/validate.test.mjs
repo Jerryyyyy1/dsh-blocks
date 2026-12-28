@@ -142,3 +142,44 @@ test('validate.mjs finds samples nested inside an outer documentation fence', ()
   assert.equal(blocks[0].line, 2);
   assert.equal(blocks[0].type, 'facts');
 });
+
+test('validate.mjs recovers a facts payload whose type line was omitted', () => {
+  const source = [
+    '```dsh-block',
+    'title: windows x64 托管能力包适配 · 验收摘要',
+    'items:',
+    ' - 分支: feat/windows-x64-runtime (本地仓库，未 push)',
+    ' - 提交: 4d1e931 · 14 个文件, +291 / -102',
+    ' - Typecheck: 0 错误',
+    '```',
+    '',
+    '```',
+    'title: 验收清单',
+    'items:',
+    ' - 分支: feat/windows-x64-runtime',
+    ' - Typecheck: 0 错误',
+    '```',
+  ].join('\n') + '\n';
+  const result = run(['-', '--json'], source);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const blocks = JSON.parse(result.stdout)[0].blocks;
+  assert.equal(blocks.length, 2, JSON.stringify(blocks));
+  assert.equal(blocks[0].type, 'facts');
+  assert.equal(blocks[1].type, 'facts');
+});
+
+test('validate.mjs does not flag frontmatter or bare table dividers as blocks', () => {
+  const source = [
+    '```',
+    '---',
+    'title: demo',
+    '---',
+    '| a | b |',
+    '| --- | --- |',
+    '| 1 | 2 |',
+    '```',
+  ].join('\n') + '\n';
+  const result = run(['-', '--json'], source);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.equal(JSON.parse(result.stdout)[0].total, 0);
+});

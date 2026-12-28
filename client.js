@@ -172,8 +172,13 @@ function findKeyColon(s) {
 function splitKeyValue(text) {
   const i = findKeyColon(text);
   if (i < 0) return null;
-  const key = text.slice(0, i).trim();
-  if (!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key)) return null;
+  let key = text.slice(0, i).trim();
+  if ((key[0] === '"' && key.endsWith('"')) || (key[0] === "'" && key.endsWith("'"))) {
+    key = key.slice(1, -1);
+  }
+  // Unicode letters are allowed: Chinese users often write keys like `分支:` or
+  // `{ 运行时: "Node 24.22" }`. Schema validation still rejects unknown fields.
+  if (!/^[\p{L}_][\p{L}\p{N}_-]*$/u.test(key)) return null;
   return { key, rest: text.slice(i + 1).trim() };
 }
 
@@ -532,11 +537,117 @@ const BUILDERS = {
 
 const BODY_TYPES = new Set(['callout', 'table']);
 
+const SCHEMA_KEYS = new Set([
+  'type', 'title', 'tone', 'source', 'items', 'unit', 'delta', 'trend', 'note',
+  'kind', 'data', 'highlight', 'caption', 'left', 'right', 'events', 'time',
+  'desc', 'state', 'points', 'pick', 'badge', 'foot', 'label', 'value',
+  'cells', 'x', 'y', 'low', 'high', 'hint',
+]);
+
+function isSingleKeyFactItem(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+  const keys = Object.keys(item);
+  return keys.length === 1 && !SCHEMA_KEYS.has(keys[0]);
+}
+
+/** Infer the block type when the model omitted `type:` but the payload has an
+ *  unambiguous dsh-block structure. Returns undefined when the structure is
+ *  ambiguous, so normal prose/YAML keeps its strict `missing-field` error. */
+function inferBlockType(source) {
+  if (typeof source !== 'string') return undefined;
+  const text = source.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').trim();
+  if (!text) return undefined;
+  const lines = text.split('\n');
+  const first = lines.find(line => line.trim() && !line.trim().startsWith('#'));
+  if (!first || /^\s*type\s*:/.test(first)) return undefined;
+  const sepIdx = lines.findIndex(line => line.trim() === '---');
+  const metaText = sepIdx < 0 ? text : lines.slice(0, sepIdx).join('\n');
+  const body = sepIdx < 0 ? '' : lines.slice(sepIdx + 1).join('\n').trim();
+  let meta;
+  try { meta = parseYaml(metaText); } catch { return undefined; }
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return undefined;
+  const metaKeys = Object.keys(meta);
+
+  if (body) {
+    if (metaKeys.every(key => ['title', 'caption', 'hint', 'source'].includes(key))) {
+      try { if (parseGFMTable(body).rows.length >= 1) return 'table'; } catch { /* not a table */ }
+    }
+    if (nonEmptyString(meta.title)) return 'callout';
+  }
+  if (meta.left && meta.right) return 'compare';
+  if ('cells' in meta) return 'matrix';
+  if ('events' in meta) return 'timeline';
+  if ('data' in meta) return 'chart';
+  if (Array.isArray(meta.items) && meta.items.length) {
+    const items = meta.items;
+    if (items.every(item => item && typeof item === 'object' && !Array.isArray(item) && nonEmptyString(item.title))) {
+      return 'steps';
+    }
+    if (items.every(item => item && typeof item === 'object' && !Array.isArray(item)
+      && nonEmptyString(item.label) && 'value' in item)) {
+      const allPercent = items.every(item => typeof item.value === 'number' && item.value >= 0 && item.value <= 100);
+      const hasProgressHint = items.some(item => 'tone' in item || 'note' in item);
+      const hasMetricsHint = items.some(item => 'unit' in item || 'delta' in item || 'trend' in item);
+      if (allPercent && hasProgressHint && !hasMetricsHint) return 'progress';
+      const allNumeric = items.every(item => typeof item.value === 'number'
+        || (typeof item.value === 'string' && /^[+-]?\d+(?:\.\d+)?$/.test(item.value.trim())));
+      if (allNumeric && items.length >= LIMITS.metricsItemsMin && items.length <= LIMITS.metricsItemsMax) return 'metrics';
+      return 'facts';
+    }
+    if (items.every(isSingleKeyFactItem)) return 'facts';
+  }
+  return undefined;
+}
+
+/** Normalise the common `facts` shorthand `- 键: 值` into `- label: 键` / `  value: 值`.
+ *  Schema field names are left alone so genuine invalid-field errors stay visible. */
+function repairFactShorthand(text) {
+  const lines = text.split('\n');
+  const itemsIdx = lines.findIndex(line => /^\s*items\s*:/.test(line));
+  if (itemsIdx < 0) return text;
+  const baseIndent = lines[itemsIdx].search(/\S/);
+  let end = itemsIdx + 1;
+  while (end < lines.length) {
+    const line = lines[end];
+    if (!line.trim()) { end++; continue; }
+    if (line.search(/\S/) <= baseIndent) break;
+    end++;
+  }
+  const out = [];
+  let changed = false;
+  for (let i = itemsIdx + 1; i < end; i++) {
+    const line = lines[i];
+    const flow = /^(\s*)-\s*\{\s*("[^"]+"|'[^']+'|[^\s:{}\[\]]+)\s*:\s*(.*?)\s*\}$/.exec(line);
+    const pair = /^(\s*)-\s+("[^"]+"|'[^']+'|[^\s:{}\[\]]+)[ \t]*:[ \t]*(.*)$/.exec(line);
+    const m = flow || pair;
+    const next = lines[i + 1];
+    const nextIndent = next && next.trim() ? next.search(/\S/) : -1;
+    if (m && nextIndent <= m[1].length + 2) {
+      const key = m[2].trim().replace(/^["']|["']$/g, '');
+      if (SCHEMA_KEYS.has(key) || !/^[\p{L}_][\p{L}\p{N}_-]*$/u.test(key)) { out.push(line); continue; }
+      out.push(m[1] + '- label: ' + key);
+      out.push(m[1] + '  value: ' + m[3].trim());
+      changed = true;
+      continue;
+    }
+    out.push(line);
+  }
+  return changed ? [...lines.slice(0, itemsIdx + 1), ...out, ...lines.slice(end)].join('\n') : text;
+}
+
 /* Mechanical repairs for common model slips, applied before strict parsing.
  * Never converts Markdown or invents content; only fixes unambiguous syntax. */
 function repairBlockSource(source) {
   if (typeof source !== 'string') return source;
-  let text = source.replace(/\r\n?/g, '\n');
+  let text = source.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  // Oversized payloads can only fail `too-large`; skip repair work on them.
+  if (utf8Length(text) > LIMITS.maxSourceBytes) return source;
+
+  // 0) Recover a missing `type:` line when the remaining structure identifies one type.
+  if (!/^\s*type\s*:/.test(text)) {
+    const inferred = inferBlockType(text);
+    if (inferred) text = 'type: ' + inferred + '\n' + text.replace(/^\n+/, '');
+  }
   if (!/^\s*type:\s*/.test(text)) return source;
 
   // 1) Strip a stray `---` from non-body types when it is trailing or followed
@@ -566,6 +677,11 @@ function repairBlockSource(source) {
     const bodyLines = firstSep < 0 ? [] : lines2.slice(firstSep + 1).filter(line => line.trim());
     if (value) bodyLines.unshift(value);
     text = [...cleanMeta, '---', ...bodyLines].join('\n');
+  }
+
+  // 3) Normalise `facts` shorthand keys (e.g. `- 分支: main`) to label/value items.
+  if (/^\s*type:\s*["']?facts["']?\s*(?:#.*)?$/m.test(text)) {
+    text = repairFactShorthand(text);
   }
 
   return text;
@@ -737,6 +853,27 @@ function isBlockLang(lang) {
   return s === 'dsh-block' || s === 'dsh-blocks' || s === 'dshb' || s === 'dsh_blocks';
 }
 
+const PAYLOAD_HEAD = /^[ \t]*(?:title|caption|items|data|events|cells|left|right|x|y|kind|tone|hint|source)[ \t]*:/;
+
+/** Conservative check for a structured block whose `type:` line was omitted.
+ *  Requires a block header key plus at least one unmistakable payload shape, so
+ *  arbitrary prose or YAML snippets still pass through the host untouched. */
+function looksLikeBlockPayload(s) {
+  const lines = s.replace(/\r\n?/g, '\n').split('\n');
+  const firstIdx = lines.findIndex(line => line.trim() && !line.trim().startsWith('#'));
+  if (firstIdx < 0) return false;
+  const first = lines[firstIdx];
+  // A leading `---` is frontmatter or a bare table divider, not a block header.
+  if (!PAYLOAD_HEAD.test(first)) return false;
+  const body = lines.slice(firstIdx).join('\n');
+  if (/^[ \t]*\|[ \t]*:?-{1,}:?[ \t]*\|/m.test(body)) return true;
+  if (/^[ \t]*left[ \t]*:/m.test(body) && /^[ \t]*right[ \t]*:/m.test(body)) return true;
+  if (/^[ \t]*-[ \t]*\{[^}]*\bvalue[ \t]*:/m.test(body)) return true;
+  if (/^[ \t]*-[ \t]+(?:label|title)[ \t]*:/m.test(body)) return true;
+  const pairs = body.match(/^[ \t]*-[ \t]+[^:\s][^:]*:[ \t]*/gm) || [];
+  return pairs.length >= 2;
+}
+
 function utf8Length(text) {
   if (typeof TextEncoder === 'function') return new TextEncoder().encode(text).length;
   let bytes = 0;
@@ -748,8 +885,9 @@ function utf8Length(text) {
 }
 
 /** Decide whether a plain fence should be offered to the dsh-block parser.
- *  Returns true only for dsh-block* fences or unlabeled/text blocks whose
- *  very first non-empty line looks like `type: <known block type>`.
+ *  Returns true for dsh-block* fences, unlabeled/text blocks whose very first
+ *  non-empty line looks like `type: <known block type>`, or unambiguous block
+ *  payloads whose `type:` line was omitted.
  *  Other language fences and prose never change. */
 function shouldAutoDetect(code, lang, meta) {
   const s = String(code == null ? '' : code);
@@ -762,7 +900,7 @@ function shouldAutoDetect(code, lang, meta) {
   if (utf8Length(s) > AUTO_FENCE_MAX_BYTES) return false;
   const body = unwrapAutoFence(s);
   const first = body.replace(/^\r?\n/, '').split(/\r?\n/, 1)[0] || '';
-  return BLOCK_HEAD.test(first);
+  return BLOCK_HEAD.test(first) || looksLikeBlockPayload(body);
 }
 
 /** Strip fenced-code wrappers accidentally left inside a `type: ...` body.

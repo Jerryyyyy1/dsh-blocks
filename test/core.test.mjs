@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   parseBlock, parseYaml, parseGFMTable, axisFor, formatNumber, utf8Length, LIMITS,
   repairBlockSource,
+  inferBlockType,
 } from '../src/core.js';
 import { shouldAutoDetect, unwrapAutoFence, AUTO_FENCE_MAX_BYTES } from '../src/auto.js';
 import { ZH, EN } from '../src/locales.js';
@@ -207,6 +208,8 @@ test('yaml subset: block sequences, flow maps, quotes, booleans, comments', () =
     '  - label: second', '    value: 2.5',
     'e:', '  - one', '  - two',
     'f: "[not a list]"',
+    'g:', '  - { 运行时: "Node 24.22" }',
+    '  - 分支: feat/windows-x64-runtime (本地仓库，未 push)',
   ]));
   assert.equal(doc.a, 1);
   assert.equal(doc.b, true);
@@ -214,6 +217,7 @@ test('yaml subset: block sequences, flow maps, quotes, booleans, comments', () =
   assert.deepEqual(doc.d, [{ label: 'W43', value: 38 }, { label: 'second', value: 2.5 }]);
   assert.deepEqual(doc.e, ['one', 'two']);
   assert.equal(doc.f, '[not a list]');
+  assert.deepEqual(doc.g, [{ '运行时': 'Node 24.22' }, { '分支': 'feat/windows-x64-runtime (本地仓库，未 push)' }]);
 });
 
 test('invalid blocks fail with reason codes instead of throwing', () => {
@@ -349,4 +353,70 @@ test('unwrapAutoFence strips one accidental nested fence and leaves normal bodie
   const plain = 'type: facts\nitems:\n  - { label: a, value: b }';
   assert.equal(unwrapAutoFence(plain), plain);
   assert.equal(shouldAutoDetect(wrapped, ''), true);
+});
+
+test('inferBlockType recovers a missing type line from unambiguous structures', () => {
+  const untyped = Object.fromEntries(Object.entries(SAMPLES).map(([name, source]) => [name, source.replace(/^type: \w+\n/, '')]));
+  for (const [name, source] of Object.entries(untyped)) {
+    assert.equal(inferBlockType(source), name, name);
+    const parsed = parseBlock(source);
+    assert.equal(parsed.ok, true, name + ': ' + JSON.stringify(parsed));
+    assert.equal(parsed.block.type, name);
+    assert.equal(repairBlockSource(repairBlockSource(source)), repairBlockSource(source), name + ': idempotent');
+  }
+  assert.equal(inferBlockType('title: x'), undefined, 'bare title is ambiguous');
+  assert.equal(parseBlock('title: x').code, 'missing-field', 'strict error stays intact');
+  assert.equal(inferBlockType('type: nope\nfoo: bar'), undefined);
+});
+
+test('facts shorthand with Chinese keys renders without a type line (real fallback case)', () => {
+  const source = lines([
+    'title: windows x64 托管能力包适配 · 验收摘要',
+    'items:',
+    ' - 分支: feat/windows-x64-runtime (本地仓库，未 push)',
+    ' - 提交: 4d1e931 · 14 个文件, +291 / -102',
+    ' - Typecheck: 0 错误',
+    ' - Oxlint: 0 warnings / 0 errors (129 文件, 788 规则)',
+    ' - Vitest: 54 文件, 1632 passed / 1 skipped (1633)',
+    ' - 覆盖率: 100% 语句 / 行 / 函数, 99.79% 分支',
+    ' - 真机离线冒烟: core ready, managed-venv · Python 3.14.11',
+  ]);
+  const parsed = parseBlock(source);
+  assert.equal(parsed.ok, true, JSON.stringify(parsed));
+  assert.equal(parsed.block.type, 'facts');
+  assert.equal(parsed.block.title, 'windows x64 托管能力包适配 · 验收摘要');
+  assert.equal(parsed.block.items.length, 7);
+  assert.deepEqual(parsed.block.items[0], { label: '分支', value: 'feat/windows-x64-runtime (本地仓库，未 push)' });
+  assert.equal(parsed.block.items[4].label, 'Vitest');
+  assert.equal(parsed.block.items[6].label, '真机离线冒烟');
+  assert.equal(parseBlock('type: facts\nitems:\n  - { label: a, value: 5 }').ok, true);
+});
+
+test('shouldAutoDetect also upgrades typeless structured payloads but skips prose and code', () => {
+  assert.equal(shouldAutoDetect('title: 结论\nitems:\n  - 分支: main\n  - 提交: abc'), true);
+  assert.equal(shouldAutoDetect('items:\n  - label: 发布次数\n    value: 4\n  - label: 耗时\n    value: 18'), true);
+  assert.equal(shouldAutoDetect('title: 结论\n---\n正常'), false, 'plain prose with --- is not a callout');
+  assert.equal(shouldAutoDetect('---\ntitle: demo\n---\n| a | b |\n| --- | --- |\n| 1 | 2 |'), false, 'frontmatter is not a block');
+  assert.equal(shouldAutoDetect('---\n| --- | --- |\n| 1 | 2 |'), false, 'bare divider is not a block');
+  assert.equal(shouldAutoDetect('title: 示例\nitems:\n  - 分支: main\n  - 提交: abc', 'yaml'), false);
+  assert.equal(shouldAutoDetect('title: 示例\nitems:\n  - 分支: main\n  - 提交: abc', 'js'), false);
+  assert.equal(shouldAutoDetect('title: 验收\nitems:\n - 分支:\n - 提交: abc'), true, 'empty value still counts as a pair');
+});
+
+test('quoted keys, BOM and oversized payloads stay safe', () => {
+  const quoted = 'title: 验收\nitems:\n - "分支": main\n - \'提交\': abc';
+  const parsed = parseBlock(quoted);
+  assert.equal(parsed.ok, true, JSON.stringify(parsed));
+  assert.equal(parsed.block.type, 'facts');
+  assert.deepEqual(parsed.block.items[0], { label: '分支', value: 'main' });
+  assert.equal(parseBlock('type: facts\nitems:\n  - { "分支": main }').block.items[0].label, '分支');
+  assert.equal(parseBlock('\ufeff' + quoted).ok, true, 'leading BOM is stripped');
+  assert.equal(parseBlock('title: big\nitems:\n - 键: ' + 'x'.repeat(30000)).code, 'too-large');
+  const empty = parseBlock('title: 验收\nitems:\n - 分支:\n - 提交: abc');
+  assert.equal(empty.code, 'missing-field', 'empty shorthand value is still reported');
+  assert.equal(empty.params.field, 'items[0].value');
+  for (const source of [quoted, '\ufeff' + quoted, 'title: 验收\nitems:\n - 分支: main\n - 提交: abc']) {
+    const once = repairBlockSource(source);
+    assert.equal(repairBlockSource(once), once, 'repair is idempotent');
+  }
 });

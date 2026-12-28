@@ -26,6 +26,27 @@ function isBlockLang(lang) {
   return s === 'dsh-block' || s === 'dsh-blocks' || s === 'dshb' || s === 'dsh_blocks';
 }
 
+const PAYLOAD_HEAD = /^[ \t]*(?:title|caption|items|data|events|cells|left|right|x|y|kind|tone|hint|source)[ \t]*:/;
+
+/** Conservative check for a structured block whose `type:` line was omitted.
+ *  Requires a block header key plus at least one unmistakable payload shape, so
+ *  arbitrary prose or YAML snippets still pass through the host untouched. */
+function looksLikeBlockPayload(s) {
+  const lines = s.replace(/\r\n?/g, '\n').split('\n');
+  const firstIdx = lines.findIndex(line => line.trim() && !line.trim().startsWith('#'));
+  if (firstIdx < 0) return false;
+  const first = lines[firstIdx];
+  // A leading `---` is frontmatter or a bare table divider, not a block header.
+  if (!PAYLOAD_HEAD.test(first)) return false;
+  const body = lines.slice(firstIdx).join('\n');
+  if (/^[ \t]*\|[ \t]*:?-{1,}:?[ \t]*\|/m.test(body)) return true;
+  if (/^[ \t]*left[ \t]*:/m.test(body) && /^[ \t]*right[ \t]*:/m.test(body)) return true;
+  if (/^[ \t]*-[ \t]*\{[^}]*\bvalue[ \t]*:/m.test(body)) return true;
+  if (/^[ \t]*-[ \t]+(?:label|title)[ \t]*:/m.test(body)) return true;
+  const pairs = body.match(/^[ \t]*-[ \t]+[^:\s][^:]*:[ \t]*/gm) || [];
+  return pairs.length >= 2;
+}
+
 function utf8Length(text) {
   if (typeof TextEncoder === 'function') return new TextEncoder().encode(text).length;
   let bytes = 0;
@@ -37,8 +58,9 @@ function utf8Length(text) {
 }
 
 /** Decide whether a plain fence should be offered to the dsh-block parser.
- *  Returns true only for dsh-block* fences or unlabeled/text blocks whose
- *  very first non-empty line looks like `type: <known block type>`.
+ *  Returns true for dsh-block* fences, unlabeled/text blocks whose very first
+ *  non-empty line looks like `type: <known block type>`, or unambiguous block
+ *  payloads whose `type:` line was omitted.
  *  Other language fences and prose never change. */
 export function shouldAutoDetect(code, lang, meta) {
   const s = String(code == null ? '' : code);
@@ -51,7 +73,7 @@ export function shouldAutoDetect(code, lang, meta) {
   if (utf8Length(s) > AUTO_FENCE_MAX_BYTES) return false;
   const body = unwrapAutoFence(s);
   const first = body.replace(/^\r?\n/, '').split(/\r?\n/, 1)[0] || '';
-  return BLOCK_HEAD.test(first);
+  return BLOCK_HEAD.test(first) || looksLikeBlockPayload(body);
 }
 
 /** Strip fenced-code wrappers accidentally left inside a `type: ...` body.
